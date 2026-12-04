@@ -47,7 +47,6 @@ import com.eletrobase.ui.components.TechCard
 @Composable
 fun CalculatorScreen(
     tool: Tool,
-    onBack: () -> Unit,
     onSave: (Tool, Map<String, String>, CalcOutput) -> Unit
 ) {
     val values = remember(tool.id) {
@@ -60,27 +59,19 @@ fun CalculatorScreen(
     var saved by remember(tool.id) { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(onClick = onBack) {
-                Text("‹ Voltar", color = MaterialTheme.colorScheme.primary)
-            }
-            Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                Text(
-                    tool.title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    softWrap = true
-                )
-                Text(
-                    tool.subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    softWrap = true
-                )
-            }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
+            Text(
+                tool.title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                softWrap = true
+            )
+            Text(
+                tool.subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                softWrap = true
+            )
         }
         LazyColumn(
             Modifier.weight(1f),

@@ -16,6 +16,16 @@ data class ConduitOccupancyResult(
 )
 
 object ConduitOccupancyCalculator {
+    // Diâmetro mínimo de passagem (gabarito) para eletroduto rígido roscável.
+    // Referência dimensional conservadora; confirmar fabricante e classe do produto.
+    private val minimumPassageByDn = mapOf(
+        20 to 15.3, 25 to 20.2, 32 to 26.4, 40 to 34.8, 50 to 40.0,
+        60 to 51.4, 75 to 65.7, 85 to 78.0, 110 to 101.1
+    )
+
+    fun minimumInternalDiameter(dnMm: Int): Double =
+        minimumPassageByDn[dnMm] ?: throw CalcException("Diâmetro nominal não disponível na tabela de referência.")
+
     fun calculate(cables: List<ConduitCableEntry>, internalDiameterMm: Double): ConduitOccupancyResult {
         if (cables.isEmpty()) throw CalcException("Adicione pelo menos um tipo de cabo.")
         if (!internalDiameterMm.isFinite() || internalDiameterMm <= 0.0) {
@@ -68,11 +78,11 @@ object ConduitOccupancyCalculator {
             premises = listOf(
                 "Limite de ocupação conforme quantidade total: 53% (1 cabo), 31% (2 cabos) ou 40% (3 ou mais).",
                 "Dext deve ser o diâmetro externo real do cabo, incluindo isolação/cobertura.",
-                "Dint deve ser o diâmetro interno útil real do eletroduto, conforme catálogo do fabricante."
+                "Dint adotado é o diâmetro mínimo de passagem de referência para PVC rígido roscável; confirme a família e o fabricante."
             ),
             alerts = listOf(
                 "ALERTA: diâmetros externos variam conforme fabricante, isolação e construção do cabo.",
-                "ALERTA: confirme dimensões internas do eletroduto e conexões no catálogo do fabricante.",
+                "ALERTA: a tabela usa passagem mínima de referência; confirme o modelo, classe e dimensões do fabricante, especialmente em eletrodutos flexíveis, metálicos ou PEAD.",
                 "ALERTA: verifique também comprimento, curvas, facilidade de enfiação e demais requisitos da instalação."
             ),
             source = "Critério de taxa de ocupação da ABNT NBR 5410:2004, item 6.2.11.1.6. Ferramenta de apoio; não substitui o projeto nem a consulta à norma vigente."

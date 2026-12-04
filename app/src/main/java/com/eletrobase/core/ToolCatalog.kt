@@ -62,13 +62,45 @@ object ToolCatalog {
             if(p>s) throw CalcException("A potência ativa não pode superar a potência aparente.")
             result("Fator de potência",p/s,"","fp = P / S",listOf("Potência reativa" to (fmt(sqrt(s*s-p*p))+" var")))
         },
-        Tool("drop","Queda de tensão CA","R e X do cabo devem ser informados","Instalações BT e MT",
-            listOf(FieldSpec("sys","Sistema","", options=systemOptions),FieldSpec("v","Tensão nominal","V", options=voltageOptions),FieldSpec("i","Corrente","A"),FieldSpec("l","Comprimento unidirecional","m"),FieldSpec("r","Resistência do cabo","Ω/km"),FieldSpec("x","Reatância do cabo","Ω/km"),FieldSpec("fp","Fator de potência","0–1"))) { x ->
+        Tool("drop","Queda de tensão CA","Cálculo automático por material e seção do condutor (60 Hz)","Instalações BT e MT",
+            listOf(
+                FieldSpec("sys","Sistema","", options=systemOptions),
+                FieldSpec("v","Tensão nominal","V", options=voltageOptions),
+                FieldSpec("i","Corrente","A"),
+                FieldSpec("l","Comprimento unidirecional","m"),
+                FieldSpec("material","Material do condutor","", options=listOf(FieldOption("1","Cobre"),FieldOption("2","Alumínio"))),
+                FieldSpec("section","Seção do condutor","mm²", options=CommercialCatalog.options("cable_metric")),
+                FieldSpec("fp","Fator de potência","0–1")
+            )) { x ->
             val sys=x.required("sys"); if(sys!=1.0 && sys!=3.0) throw CalcException("Sistema deve ser 1 (mono) ou 3 (trifásico).")
-            val v=Validators.positive("Tensão",x.required("v")); val i=Validators.positive("Corrente",x.required("i")); val l=Validators.positive("Comprimento",x.required("l"))/1000
-            val r=Validators.inRange("Resistência",x.required("r"),0.0,Double.MAX_VALUE); val xx=Validators.inRange("Reatância",x.required("x"),0.0,Double.MAX_VALUE); val fp=Validators.inRange("Fator de potência",x.required("fp"),0.0,1.0)
+            val v=Validators.positive("Tensão",x.required("v")); val i=Validators.positive("Corrente",x.required("i")); val l=Validators.positive("Comprimento",x.required("l"))/1000.0
+            val material=x.required("material")
+            val section=Validators.positive("Seção do condutor",x.required("section"))
+            val fp=Validators.inRange("Fator de potência",x.required("fp"),0.0,1.0)
+            val rho=when(material) {
+                1.0 -> 0.017241
+                2.0 -> 0.028264
+                else -> throw CalcException("Selecione cobre ou alumínio.")
+            }
+            val r=rho*1000.0/section
+            val xx=0.08
             val drop=(if(sys==1.0) 2.0 else sqrt(3.0))*i*l*(r*fp+xx*sqrt(1-fp*fp))
-            result("Queda de tensão",drop,"V","ΔV = k × I × L × (R × fp + X × senφ)",listOf("Queda percentual" to (fmt(drop/v*100)+" %"),"Tensão estimada na carga" to (fmt(v-drop)+" V")),listOf("ALERTA: R e X são fornecidos pelo usuário; identifique a fonte e a temperatura de referência.","ALERTA: resultado preliminar; não substitui verificação normativa completa."),Verdict.ATENCAO)
+            val materialName=if(material==1.0) "Cobre" else "Alumínio"
+            result("Queda de tensão",drop,"V","ΔV = k × I × L × (R × fp + X × senφ)",
+                listOf(
+                    "Queda percentual" to (fmt(drop/v*100)+" %"),
+                    "Tensão estimada na carga" to (fmt(v-drop)+" V"),
+                    "Material" to materialName,
+                    "Seção" to (fmt(section)+" mm²"),
+                    "Resistência adotada (20 °C)" to (fmt(r)+" Ω/km"),
+                    "Reatância adotada (60 Hz)" to "0,080 Ω/km"
+                ),
+                listOf(
+                    "Resistência calculada pela resistividade de referência a 20 °C: cobre 0,017241 e alumínio 0,028264 Ω·mm²/m.",
+                    "Reatância indutiva estimada em 0,08 Ω/km para 60 Hz e um condutor por fase; valor real depende da geometria, formação, espaçamento e quantidade de condutores em paralelo.",
+                    "ALERTA: cálculo preliminar a 20 °C. Não considera elevação de resistência por temperatura de operação, efeito pelicular, proximidade nem dados específicos do fabricante.",
+                    "ALERTA: confirme a queda de tensão admissível e as condições reais de instalação antes de especificar o cabo."
+                ),Verdict.ATENCAO)
         },
         Tool("fill","Ocupação de eletroduto","Condutores circulares de mesmo diâmetro","Instalações BT e MT",
             listOf(FieldSpec("n","Quantidade de condutores","un"),FieldSpec("dc","Diâmetro externo do condutor","mm"),FieldSpec("de","Diâmetro interno útil do eletroduto","mm"),FieldSpec("lim","Limite adotado pelo usuário","%"))) { x ->
