@@ -65,7 +65,6 @@ fun App(store: HistoryStore) {
             when {
                 selected?.id == "fill" -> ConduitCalculatorScreen(
                     tool = selected!!,
-                    onBack = { selected = null },
                     onSave = { tool, raw, out ->
                         val summary = raw.entries.joinToString(" • ") { it.key + ": " + it.value }
                         val now = System.currentTimeMillis()
@@ -75,7 +74,6 @@ fun App(store: HistoryStore) {
                 )
                 selected != null -> CalculatorScreen(
                     tool = selected!!,
-                    onBack = { selected = null }
                 ) { tool, raw, out ->
                     val summary = raw.entries.joinToString(" • ") { it.key + ": " + it.value }
                     val now = System.currentTimeMillis()
