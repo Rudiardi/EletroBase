@@ -50,17 +50,13 @@ fun ConduitCalculatorScreen(
     onSave: (Tool, Map<String, String>, CalcOutput) -> Unit
 ) {
     val cables = remember { mutableStateListOf(CableDraft()) }
-    var conduitType by remember { mutableStateOf("PVC rígido") }
     var nominal by remember { mutableStateOf("20 mm (1/2\")") }
-    var internalDiameter by remember { mutableStateOf("") }
-    var expandedType by remember { mutableStateOf(false) }
     var expandedNominal by remember { mutableStateOf(false) }
     var output by remember { mutableStateOf<CalcOutput?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var saved by remember { mutableStateOf(false) }
 
-    val types = listOf("PVC rígido", "PVC flexível corrugado", "Aço galvanizado", "Outro")
-    val sizes = listOf("20 mm (1/2\")", "25 mm (3/4\")", "32 mm (1\")", "40 mm (1 1/4\")", "50 mm (1 1/2\")", "60 mm (2\")", "75 mm (2 1/2\")", "85 mm (3\")", "110 mm (4\")", "Outro / personalizado")
+    val sizes = listOf("20 mm (1/2\")", "25 mm (3/4\")", "32 mm (1\")", "40 mm (1 1/4\")", "50 mm (1 1/2\")", "60 mm (2\")", "75 mm (2 1/2\")", "85 mm (3\")", "110 mm (4\")")
 
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
@@ -135,33 +131,31 @@ fun ConduitCalculatorScreen(
                 }
             }
             item {
-                TechCard("Dados do eletroduto") {
-                    Text("Tipo de eletroduto")
-                    Column {
-                        OutlinedButton(onClick = { expandedType = true }, modifier = Modifier.fillMaxWidth()) { Text(conduitType) }
-                        DropdownMenu(expanded = expandedType, onDismissRequest = { expandedType = false }) {
-                            types.forEach { DropdownMenuItem(text = { Text(it) }, onClick = { conduitType = it; expandedType = false }) }
-                        }
+                TechCard("Eletroduto PVC rígido roscável") {
+                    Text(
+                        "Selecione o diâmetro nominal comercial. O aplicativo usa o diâmetro mínimo de passagem de referência, sem exigir medição manual.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        softWrap = true
+                    )
+                    OutlinedButton(onClick = { expandedNominal = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(nominal, softWrap = true)
                     }
-                    Spacer(Modifier.height(8.dp))
-                    Text("Diâmetro nominal")
-                    Column {
-                        OutlinedButton(onClick = { expandedNominal = true }, modifier = Modifier.fillMaxWidth()) { Text(nominal) }
-                        DropdownMenu(expanded = expandedNominal, onDismissRequest = { expandedNominal = false }) {
-                            sizes.forEach { DropdownMenuItem(text = { Text(it) }, onClick = { nominal = it; expandedNominal = false }) }
-                        }
+                    DropdownMenu(expanded = expandedNominal, onDismissRequest = { expandedNominal = false }) {
+                        sizes.forEach { DropdownMenuItem(text = { Text(it) }, onClick = { nominal = it; expandedNominal = false; output = null; saved = false }) }
                     }
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = internalDiameter,
-                        onValueChange = { internalDiameter = it; output = null; saved = false },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Diâmetro interno útil real") },
-                        supportingText = { Text("Consulte o catálogo do fabricante. Não use o diâmetro nominal como se fosse o interno.") },
-                        suffix = { Text("mm", fontFamily = FontFamily.Monospace) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        shape = MaterialTheme.shapes.medium
+                    val dn = nominal.substringBefore(" ").toInt()
+                    val passage = ConduitOccupancyCalculator.minimumInternalDiameter(dn)
+                    Text(
+                        "Passagem mínima adotada: " + String.format(java.util.Locale("pt", "BR"), "%.1f mm", passage),
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Text(
+                        "Base: eletroduto rígido roscável, usando dimensão mínima de passagem (gabarito). Para outras famílias, classes ou fabricantes, confirme o catálogo.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall,
+                        softWrap = true
                     )
                 }
             }
@@ -173,7 +167,8 @@ fun ConduitCalculatorScreen(
                             val diameter = cable.diameter.trim().replace(',', '.').toDoubleOrNull() ?: throw CalcException("Informe o diâmetro externo do cabo ${index + 1}.")
                             ConduitCableEntry(quantity, diameter)
                         }
-                        val inner = internalDiameter.trim().replace(',', '.').toDoubleOrNull() ?: throw CalcException("Informe o diâmetro interno útil do eletroduto.")
+                        val dn = nominal.substringBefore(" ").toIntOrNull() ?: throw CalcException("Selecione um diâmetro nominal válido.")
+                        val inner = ConduitOccupancyCalculator.minimumInternalDiameter(dn)
                         output = ConduitOccupancyCalculator.toCalcOutput(ConduitOccupancyCalculator.calculate(parsed, inner))
                         error = null
                         saved = false
@@ -212,7 +207,9 @@ fun ConduitCalculatorScreen(
                 }
                 item {
                     OutlinedButton(onClick = {
-                        val raw = mutableMapOf("tipo_eletroduto" to conduitType, "diametro_nominal" to nominal, "diametro_interno_mm" to internalDiameter)
+                        val dn = nominal.substringBefore(" ").toInt()
+                        val inner = ConduitOccupancyCalculator.minimumInternalDiameter(dn)
+                        val raw = mutableMapOf("tipo_eletroduto" to "PVC rígido roscável", "diametro_nominal" to nominal, "passagem_minima_mm" to inner.toString())
                         cables.forEachIndexed { index, cable ->
                             raw["cabo_${index + 1}_quantidade"] = cable.quantity
                             raw["cabo_${index + 1}_diametro_externo_mm"] = cable.diameter
