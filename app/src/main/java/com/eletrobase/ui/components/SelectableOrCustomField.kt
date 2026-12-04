@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -17,9 +18,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.eletrobase.core.FieldSpec
-import com.eletrobase.ui.theme.Amber
-import com.eletrobase.ui.theme.Cyan
-import com.eletrobase.ui.theme.Edge
 
 private const val CUSTOM_OPTION = "__custom__"
 
@@ -38,7 +36,7 @@ fun SelectableOrCustomField(
     val custom = selectedOption == CUSTOM_OPTION
     val selectedLabel = field.options.firstOrNull { it.value == selectedOption }?.label ?: ""
 
-    Box(modifier.fillMaxWidth().padding(top = 7.dp)) {
+    Box(modifier.fillMaxWidth().padding(top = 6.dp)) {
         OutlinedTextField(
             value = if (custom) value else selectedLabel,
             onValueChange = onValueChange,
@@ -48,25 +46,27 @@ fun SelectableOrCustomField(
             singleLine = true,
             suffix = {
                 if (field.unit.isNotBlank()) {
-                    Text(field.unit, color = Cyan, fontFamily = FontFamily.Monospace)
+                    Text(field.unit, color = MaterialTheme.colorScheme.secondary, fontFamily = FontFamily.Monospace)
                 }
             },
             trailingIcon = {
                 TextButton(onClick = { onExpandedChange(true) }) {
-                    Text("▾", color = Cyan)
+                    Text("⌄", color = MaterialTheme.colorScheme.primary)
                 }
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            shape = MaterialTheme.shapes.medium,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Amber,
-                unfocusedBorderColor = Edge,
-                focusedLabelColor = Amber,
-                cursorColor = Amber
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                cursorColor = MaterialTheme.colorScheme.primary
             )
         )
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { onExpandedChange(false) }
+            onDismissRequest = { onExpandedChange(false) },
+            shape = MaterialTheme.shapes.medium
         ) {
             field.options.forEach { option ->
                 DropdownMenuItem(
@@ -75,7 +75,7 @@ fun SelectableOrCustomField(
                 )
             }
             DropdownMenuItem(
-                text = { Text("Personalizado", color = Amber) },
+                text = { Text("Personalizado", color = MaterialTheme.colorScheme.primary) },
                 onClick = onCustomSelected
             )
         }

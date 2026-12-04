@@ -1,9 +1,7 @@
 package com.eletrobase.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,27 +26,21 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eletrobase.core.CalcException
 import com.eletrobase.core.CalcOutput
-import com.eletrobase.core.FieldSpec
 import com.eletrobase.core.Inputs
 import com.eletrobase.core.Tool
 import com.eletrobase.ui.components.SelectableOrCustomField
 import com.eletrobase.ui.components.TechCard
-import com.eletrobase.ui.theme.Amber
-import com.eletrobase.ui.theme.Cyan
-import com.eletrobase.ui.theme.Edge
-import com.eletrobase.ui.theme.Ink
-import com.eletrobase.ui.theme.Muted
-import com.eletrobase.ui.theme.Red
-import com.eletrobase.ui.theme.Yellow
 
 @Composable
 fun CalculatorScreen(
@@ -67,19 +59,24 @@ fun CalculatorScreen(
 
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onBack) { Text("‹ VOLTAR", color = Amber) }
-            Text(tool.title, color = Ink, style = MaterialTheme.typography.titleLarge)
+            TextButton(onClick = onBack) {
+                Text("‹ Voltar", color = MaterialTheme.colorScheme.primary)
+            }
+            Column(Modifier.weight(1f).padding(start = 4.dp)) {
+                Text(tool.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(tool.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         LazyColumn(
             Modifier.weight(1f),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
-                TechCard("DADOS DE ENTRADA") {
+                TechCard("Dados de entrada") {
                     tool.fields.forEach { field ->
                         if (field.options.isNotEmpty()) {
                             SelectableOrCustomField(
@@ -120,21 +117,18 @@ fun CalculatorScreen(
                                     error = null
                                     saved = false
                                 },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 7.dp)
+                                modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
                                     .semantics { contentDescription = field.label },
                                 label = { Text(field.label) },
-                                suffix = {
-                                    Text(field.unit, color = Cyan, fontFamily = FontFamily.Monospace)
-                                },
+                                suffix = { if (field.unit.isNotBlank()) Text(field.unit, color = MaterialTheme.colorScheme.secondary, fontFamily = FontFamily.Monospace) },
                                 singleLine = true,
+                                shape = MaterialTheme.shapes.medium,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = Amber,
-                                    unfocusedBorderColor = Edge,
-                                    focusedLabelColor = Amber,
-                                    cursorColor = Amber
+                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                    focusedLabelColor = MaterialTheme.colorScheme.primary,
+                                    cursorColor = MaterialTheme.colorScheme.primary
                                 )
                             )
                         }
@@ -156,59 +150,73 @@ fun CalculatorScreen(
                             error = "Não foi possível concluir o cálculo. Revise os valores."
                         }
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 52.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)
                         .semantics { contentDescription = "Executar cálculo" },
-                    colors = ButtonDefaults.buttonColors(containerColor = Amber, contentColor = com.eletrobase.ui.theme.Navy)
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
-                    Text("CALCULAR")
+                    Text("Calcular", fontWeight = FontWeight.SemiBold)
                 }
             }
             if (error != null) {
-                item { Text(error!!, color = Red, modifier = Modifier.padding(8.dp)) }
+                item {
+                    Text(
+                        error!!,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = 6.dp)
+                    )
+                }
             }
             result?.let { out ->
                 item {
-                    TechCard("RESULTADO  •  " + out.verdict.rotulo) {
-                        Text(out.primaryLabel, color = Muted, style = MaterialTheme.typography.labelMedium)
-                        Text(out.primaryValue, color = Ink, fontFamily = FontFamily.Monospace, fontSize = 28.sp)
+                    TechCard("Resultado • " + out.verdict.rotulo) {
+                        Text(out.primaryLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            out.primaryValue,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 30.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                         out.details.forEach { pair ->
                             Row(
-                                Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                Modifier.fillMaxWidth().padding(vertical = 4.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(pair.first, color = Muted)
-                                Text(pair.second, color = Cyan, fontFamily = FontFamily.Monospace)
+                                Text(pair.first, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(pair.second, color = MaterialTheme.colorScheme.onSurface, fontFamily = FontFamily.Monospace)
                             }
                         }
-                        out.alerts.forEach { Text("• " + it, color = Yellow, style = MaterialTheme.typography.bodySmall) }
+                        out.alerts.forEach {
+                            Text("• $it", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
                 item {
-                    TechCard("MEMÓRIA DE CÁLCULO") {
-                        Text("FÓRMULA", color = Cyan, style = MaterialTheme.typography.labelMedium)
-                        Text(out.formula, color = Ink)
+                    TechCard("Memória de cálculo") {
+                        Text("FÓRMULA", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                        Text(out.formula, color = MaterialTheme.colorScheme.onSurface)
                         Spacer(Modifier.height(6.dp))
-                        Text("PREMISSAS", color = Cyan, style = MaterialTheme.typography.labelMedium)
+                        Text("PREMISSAS", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                         out.premises.forEach {
-                            Text("• " + it, color = Muted, style = MaterialTheme.typography.bodySmall)
+                            Text("• $it", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
                         Spacer(Modifier.height(6.dp))
-                        Text("FONTE E LIMITAÇÕES", color = Cyan, style = MaterialTheme.typography.labelMedium)
-                        Text(out.source, color = Muted, style = MaterialTheme.typography.bodySmall)
+                        Text("FONTE E LIMITAÇÕES", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                        Text(out.source, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 item {
                     OutlinedButton(
                         onClick = { onSave(tool, values.toMap(), out); saved = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 50.dp)
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
                             .semantics { contentDescription = "Salvar cálculo no histórico" },
-                        border = BorderStroke(1.dp, Amber)
+                        shape = MaterialTheme.shapes.extraLarge
                     ) {
-                        Text(if (saved) "SALVO NO HISTÓRICO" else "SALVAR NO HISTÓRICO", color = Amber)
+                        Text(if (saved) "Salvo no histórico ✓" else "Salvar no histórico")
                     }
                 }
             }

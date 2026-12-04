@@ -3,9 +3,11 @@ package com.eletrobase.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
@@ -14,14 +16,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.eletrobase.data.CalcRecord
 import com.eletrobase.ui.components.TechCard
-import com.eletrobase.ui.theme.Cyan
-import com.eletrobase.ui.theme.Muted
-import com.eletrobase.ui.theme.Red
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -30,37 +29,57 @@ import java.util.Locale
 fun HistoryScreen(records: List<CalcRecord>, onClear: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Histórico", style = MaterialTheme.typography.titleLarge)
+            Column {
+                Text("Histórico", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    "Seus cálculos salvos neste dispositivo",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
             if (records.isNotEmpty()) {
-                TextButton(
-                    onClick = onClear,
-                    modifier = Modifier.semantics { contentDescription = "Limpar histórico de cálculos" }
-                ) {
-                    Text("Limpar", color = Red)
+                TextButton(onClick = onClear) {
+                    Text("Limpar", color = MaterialTheme.colorScheme.error)
                 }
             }
         }
         if (records.isEmpty()) {
-            Text("Nenhum cálculo salvo ainda.", color = Muted, modifier = Modifier.padding(20.dp))
+            Column(
+                Modifier.fillMaxWidth().weight(1f).padding(28.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("◷", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.displayMedium)
+                Text("Seu histórico está vazio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Quando salvar um cálculo, ele aparecerá aqui.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         } else {
             LazyColumn(
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.weight(1f),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(records) { record ->
                     TechCard(record.toolTitle) {
                         Text(
-                            SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("pt", "BR"))
-                                .format(Date(record.timestamp)),
-                            color = Muted,
+                            SimpleDateFormat("dd/MM/yyyy • HH:mm", Locale("pt", "BR")).format(Date(record.timestamp)),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.labelSmall
                         )
-                        Text(record.resultSummary, color = Cyan, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
-                        Text(record.inputsSummary, color = Muted, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            record.resultSummary,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(record.inputsSummary, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }

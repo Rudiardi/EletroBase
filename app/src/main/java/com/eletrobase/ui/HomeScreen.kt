@@ -1,17 +1,25 @@
 package com.eletrobase.ui
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -23,60 +31,145 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eletrobase.core.Tool
 import com.eletrobase.core.ToolCatalog
-import com.eletrobase.ui.theme.Amber
-import com.eletrobase.ui.theme.Cyan
-import com.eletrobase.ui.theme.Edge
-import com.eletrobase.ui.theme.Ink
-import com.eletrobase.ui.theme.Muted
-import com.eletrobase.ui.theme.Panel
-import com.eletrobase.ui.theme.Variant
 import java.util.Locale
 
 @Composable
 fun HomeScreen(onSelect: (Tool) -> Unit) {
     var search by remember { mutableStateOf("") }
-    val list = ToolCatalog.all.filter {
-        it.title.contains(search, true) || it.subtitle.contains(search, true) || it.group.contains(search, true)
+    var category by remember { mutableStateOf("Todas") }
+    val categories = listOf("Todas") + ToolCatalog.all.map { it.group }.distinct().sorted()
+    val list = ToolCatalog.all.filter { tool ->
+        val matchesSearch = tool.title.contains(search, true) ||
+            tool.subtitle.contains(search, true) || tool.group.contains(search, true)
+        val matchesCategory = category == "Todas" || tool.group == category
+        matchesSearch && matchesCategory
     }
+
     Column(Modifier.fillMaxSize()) {
-        OutlinedTextField(
-            value = search,
-            onValueChange = { search = it },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                .semantics { contentDescription = "Buscar cálculo ou ferramenta" },
-            label = { Text("Buscar cálculo ou ferramenta") },
-            singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Amber, unfocusedBorderColor = Edge)
-        )
-        Text("FERRAMENTAS DISPONÍVEIS", color = Muted, style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp))
-        LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(list) { tool ->
-                OutlinedCard(onClick = { onSelect(tool) },
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Abrir calculadora: ${tool.title}" },
-                    colors = CardDefaults.outlinedCardColors(containerColor = Panel),
-                    border = BorderStroke(1.dp, Edge), shape = MaterialTheme.shapes.small) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Surface(color = Variant, shape = MaterialTheme.shapes.small) {
-                            Text("∑", color = Amber, fontSize = 22.sp, modifier = Modifier.padding(12.dp))
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+            Text(
+                "Olá, profissional 👋",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                "O que vamos calcular hoje?",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(18.dp))
+            OutlinedTextField(
+                value = search,
+                onValueChange = { search = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Buscar ferramentas e cálculos") },
+                leadingIcon = { Text("⌕", fontSize = 23.sp, color = MaterialTheme.colorScheme.primary) },
+                singleLine = true,
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                )
+            )
+            Spacer(Modifier.height(18.dp))
+            Text(
+                "Categorias",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                categories.forEach { item ->
+                    FilterChip(
+                        selected = category == item,
+                        onClick = { category = item },
+                        label = { Text(item.replaceFirstChar { it.uppercase(Locale("pt", "BR")) }) },
+                        shape = CircleShape,
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Ferramentas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.width(8.dp))
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = CircleShape
+                ) {
+                    Text(
+                        list.size.toString(),
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
+        }
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(list, key = { it.id }) { tool ->
+                Card(
+                    onClick = { onSelect(tool) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    shape = MaterialTheme.shapes.large
+                ) {
+                    Row(
+                        Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier.size(52.dp)
+                        ) {
+                            androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                                Text("∑", color = MaterialTheme.colorScheme.primary, fontSize = 27.sp)
+                            }
                         }
                         Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                            Text(tool.title, color = Ink, style = MaterialTheme.typography.titleMedium)
-                            Text(tool.subtitle, color = Muted, style = MaterialTheme.typography.bodySmall)
-                            Text(tool.group.uppercase(Locale("pt", "BR")), color = Cyan, style = MaterialTheme.typography.labelSmall)
+                            Text(tool.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.height(3.dp))
+                            Text(tool.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            Spacer(Modifier.height(7.dp))
+                            Text(
+                                tool.group.uppercase(Locale("pt", "BR")),
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelSmall
+                            )
                         }
-                        Text("›", color = Amber, fontSize = 28.sp)
+                        Text("›", color = MaterialTheme.colorScheme.primary, fontSize = 28.sp)
                     }
                 }
             }
-            if (list.isEmpty()) item { Text("Nenhuma ferramenta encontrada.", color = Muted, modifier = Modifier.padding(16.dp)) }
+            if (list.isEmpty()) {
+                item {
+                    Text(
+                        "Nenhuma ferramenta encontrada.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
         }
     }
 }
