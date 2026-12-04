@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">EletroBase</string>
+    <string name="tab_tools">Ferramentas</string>
+    <string name="tab_history">Histórico</string>
+    <string name="search_calculation">Buscar cálculo ou ferramenta</string>
+    <string name="custom_value">Personalizado</string>
 </resources>
