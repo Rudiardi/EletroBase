@@ -65,8 +65,7 @@ fun SelectableOrCustomField(
         )
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { onExpandedChange(false) },
-            shape = MaterialTheme.shapes.medium
+            onDismissRequest = { onExpandedChange(false) }
         ) {
             field.options.forEach { option ->
                 DropdownMenuItem(
