@@ -114,6 +114,16 @@ object ToolCatalog {
             listOf(FieldSpec("ib","Corrente de projeto (Ib)","A"),FieldSpec("inn","Corrente nominal da proteção (In)","A", options=CommercialCatalog.breakerCurrentOptions),FieldSpec("iz","Capacidade corrigida do condutor (Iz)","A"))) { x ->
             val ib=Validators.positive("Ib",x.required("ib")); val inn=Validators.positive("In",x.required("inn")); val iz=Validators.positive("Iz",x.required("iz")); val ok=ib<=inn && inn<=iz
             result("Verificação Ib ≤ In ≤ Iz",if(ok)1.0 else 0.0,if(ok)"APROVADO" else "REVISAR","Ib ≤ In ≤ Iz",listOf("Ib" to (fmt(ib)+" A"),"In" to (fmt(inn)+" A"),"Iz" to (fmt(iz)+" A")),listOf("ALERTA: Iz deve ser informado já corrigido por método de instalação, temperatura, agrupamento, isolação e demais fatores aplicáveis.","ALERTA: esta verificação isolada não comprova proteção completa nem conformidade normativa."),if(ok)Verdict.ATENCAO else Verdict.NAO_CONFORME)
-        }
+        },
+        Tool("fuse_link","Pré-dimensionamento de elo fusível","Corrente do transformador, inrush e pontos para coordenação","Transformadores e proteção",
+            listOf(
+                FieldSpec("system","Sistema","", options=systemOptions),
+                FieldSpec("rating","Potência nominal do transformador","kVA", options=CommercialCatalog.transformerRatingOptions),
+                FieldSpec("primary","Tensão primária","V", options=voltageOptions),
+                FieldSpec("secondary","Tensão secundária","V", options=voltageOptions),
+                FieldSpec("impedance","Impedância percentual de placa","%", options=CommercialCatalog.impedanceOptions),
+                FieldSpec("family","Família do elo","", options=FuseLinkSizing.familyOptions),
+                FieldSpec("link","Corrente nominal do elo","A", options=FuseLinkSizing.currentOptions)
+            )) { x -> FuseLinkSizing.calculate(x) }
     )
 }
