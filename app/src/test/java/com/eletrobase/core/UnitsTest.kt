@@ -1,6 +1,7 @@
 package com.eletrobase.core
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class UnitsTest {
@@ -21,14 +22,29 @@ class UnitsTest {
 
     @Test
     fun serieAwg() {
-        assertEquals(5.2622, Units.awgToMm2(10.0), 1e-3)
-        // A fórmula AWG contínua aplicada a -3 (4/0) resulta em 107,2193 mm².
-        assertEquals(107.2193, Units.awgToMm2(-3.0), 1e-2)
-        assertEquals(10.0, Units.mm2ToAwg(5.2622), 1e-3)
+        assertEquals(5.2611549545, Units.awgToMm2(10.0), 1e-9)
+        assertEquals(107.219302577, Units.awgToMm2(-3.0), 1e-9)
+        assertEquals(10.0, Units.mm2ToAwg(Units.awgToMm2(10.0)), 1e-10)
+        assertEquals(-3.0, Units.mm2ToAwg(Units.awgToMm2(-3.0)), 1e-10)
+    }
+
+    @Test
+    fun awgRejeitaValoresNaoFinitos() {
+        assertThrows(CalcException::class.java) { Units.awgToMm2(Double.NaN) }
+        assertThrows(CalcException::class.java) { Units.awgToMm2(Double.POSITIVE_INFINITY) }
+        assertThrows(CalcException::class.java) { Units.mm2ToAwg(Double.NaN) }
+        assertThrows(CalcException::class.java) { Units.mm2ToAwg(Double.POSITIVE_INFINITY) }
+    }
+
+    @Test
+    fun conversoesRejeitamValoresNaoFinitos() {
+        assertThrows(CalcException::class.java) { Units.cvToKw(Double.NaN) }
+        assertThrows(CalcException::class.java) { Units.mm2ToKcmil(Double.POSITIVE_INFINITY) }
     }
 
     @Test
     fun secaoInvalidaLancaExcecao() {
-        org.junit.Assert.assertThrows(CalcException::class.java) { Units.mm2ToAwg(0.0) }
+        assertThrows(CalcException::class.java) { Units.mm2ToAwg(0.0) }
+        assertThrows(CalcException::class.java) { Units.mm2ToAwg(-1.0) }
     }
 }
