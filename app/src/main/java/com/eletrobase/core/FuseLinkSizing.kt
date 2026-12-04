@@ -8,9 +8,9 @@ import kotlin.math.sqrt
  */
 object FuseLinkSizing {
     val familyOptions = listOf(
-        FieldOption("H", "Tipo H"),
-        FieldOption("K", "Tipo K"),
-        FieldOption("T", "Tipo T")
+        FieldOption("1", "Tipo H"),
+        FieldOption("2", "Tipo K"),
+        FieldOption("3", "Tipo T")
     )
 
     val currentOptions = listOf(1, 2, 3, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 65, 80, 100, 140, 200)
@@ -31,8 +31,12 @@ object FuseLinkSizing {
         val primaryVoltage = Validators.positive("Tensão primária", x.required("primary"))
         val secondaryVoltage = Validators.positive("Tensão secundária", x.required("secondary"))
         val impedance = Validators.inRange("Impedância percentual", x.required("impedance"), 0.01, 100.0)
-        val familyCode = x.required("family").toString()
-        if (familyCode !in currentsByFamily.keys) throw CalcException("Selecione um elo tipo H, K ou T.")
+        val familyCode = when (x.required("family")) {
+            1.0 -> "H"
+            2.0 -> "K"
+            3.0 -> "T"
+            else -> throw CalcException("Selecione um elo tipo H, K ou T.")
+        }
         val linkCurrentValue = Validators.positive("Corrente nominal do elo", x.required("link"))
         if (linkCurrentValue % 1.0 != 0.0) throw CalcException("A corrente nominal do elo deve ser inteira.")
         val linkCurrent = linkCurrentValue.toInt()
