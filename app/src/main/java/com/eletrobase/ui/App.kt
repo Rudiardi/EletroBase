@@ -60,6 +60,16 @@ fun App(store: HistoryStore) {
     ) { inset ->
         Box(Modifier.fillMaxSize().padding(inset)) {
             when {
+                selected?.id == "fill" -> ConduitCalculatorScreen(
+                    tool = selected!!,
+                    onBack = { selected = null },
+                    onSave = { tool, raw, out ->
+                        val summary = raw.entries.joinToString(" • ") { it.key + ": " + it.value }
+                        val now = System.currentTimeMillis()
+                        store.append(CalcRecord(now, now, tool.id, tool.title, summary, out.primaryLabel + ": " + out.primaryValue))
+                        refresh++
+                    }
+                )
                 selected != null -> CalculatorScreen(
                     tool = selected!!,
                     onBack = { selected = null }
