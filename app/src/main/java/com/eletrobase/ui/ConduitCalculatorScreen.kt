@@ -63,12 +63,9 @@ fun ConduitCalculatorScreen(
     val sizes = listOf("20 mm (1/2\")", "25 mm (3/4\")", "32 mm (1\")", "40 mm (1 1/4\")", "50 mm (1 1/2\")", "60 mm (2\")", "75 mm (2 1/2\")", "85 mm (3\")", "110 mm (4\")", "Outro / personalizado")
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("‹ Voltar", color = MaterialTheme.colorScheme.primary) }
-            Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                Text(tool.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("Dimensionamento por taxa de ocupação", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
+            Text(tool.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, softWrap = true)
+            Text("Dimensionamento por taxa de ocupação", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true)
         }
         LazyColumn(
             Modifier.weight(1f),
