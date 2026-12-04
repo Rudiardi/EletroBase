@@ -42,12 +42,14 @@ import java.util.Locale
 fun HomeScreen(onSelect: (Tool) -> Unit) {
     var search by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Todas") }
-    val categories = listOf("Todas") + ToolCatalog.all.map { it.group }.distinct().sorted()
-    val list = ToolCatalog.all.filter { tool ->
-        val matchesSearch = tool.title.contains(search, true) ||
-            tool.subtitle.contains(search, true) || tool.group.contains(search, true)
-        val matchesCategory = category == "Todas" || tool.group == category
-        matchesSearch && matchesCategory
+    val categories = remember { listOf("Todas") + ToolCatalog.all.map { it.group }.distinct().sorted() }
+    val list = remember(search, category) {
+        ToolCatalog.all.filter { tool ->
+            val matchesSearch = tool.title.contains(search, true) ||
+                tool.subtitle.contains(search, true) || tool.group.contains(search, true)
+            val matchesCategory = category == "Todas" || tool.group == category
+            matchesSearch && matchesCategory
+        }
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -125,7 +127,7 @@ fun HomeScreen(onSelect: (Tool) -> Unit) {
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(list, key = { it.id }) { tool ->
+            items(list, key = { it.id }, contentType = { "tool-card" }) { tool ->
                 Card(
                     onClick = { onSelect(tool) },
                     modifier = Modifier.fillMaxWidth(),
