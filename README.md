@@ -2,22 +2,19 @@
 Aplicativo Android offline de apoio à engenharia elétrica.
 
 ## Funcionalidades
-- Lei de Ohm; potência monofásica e trifásica equilibrada; fator de potência.
-- Queda de tensão CA com R e X informados.
-- Ocupação de eletroduto com dimensões e limite informados.
-- Verificação preliminar Ib ≤ In ≤ Iz com Iz corrigida informada.
-- Correntes primária/secundária de transformadores monofásicos e trifásicos.
-- Estimativa trifásica de curto-circuito nos terminais do transformador usando impedância percentual de placa.
-- Histórico local, memória de cálculo, premissas, alertas e pesquisa de ferramentas.
-- Ícone do aplicativo baseado na arte fornecida pelo usuário.
+- Calculadoras elétricas com memória de cálculo, premissas e alertas.
+- Listas suspensas para parâmetros com valores usuais (tensões nominais e tipo de sistema), sempre com "Personalizado" como última opção.
+- Entradas personalizadas preservam validação numérica e aceitam vírgula decimal.
+- Correntes de transformadores e estimativa de curto-circuito trifásico nos terminais secundários.
+- Histórico local de cálculos.
 
-## Compilar e testar
+## Build e publicação
 Requer JDK 17 e Android SDK compatível com compileSdk 34.
 ```bash
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug
 ```
-APK: `app/build/outputs/apk/debug/app-debug.apk`.
+O workflow executa testes antes da compilação, publica o APK como artifact e, ao receber uma tag `v*`, anexa o APK a uma GitHub Release. Versão: 0.3.0.
 
-## Limitações de engenharia
-A corrente de curto-circuito é uma estimativa no terminal secundário e assume rede primária infinita; não inclui impedância da rede, cabos, motores ou conexões. Para estudos de proteção, dimensionamento e capacidade de interrupção, calcule as impedâncias completas e cenários pertinentes. Não há tabelas normativas ou curvas de fabricantes incorporadas sem fonte/licença e validação. Resultados não representam certificação nem conformidade integral.
+## Limitações técnicas
+As listas apresentam valores nominais usuais; confirme sempre placa, projeto e padrão da concessionária. O cálculo de curto-circuito simplificado assume rede primária infinita e não inclui impedâncias a montante, cabos, motores ou conexões. Os resultados não certificam conformidade normativa.

@@ -5,6 +5,15 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 class ToolCatalogTest {
  private fun run(id:String,v:Map<String,String>)=ToolCatalog.all.first{it.id==id}.compute(Inputs(v))
+ @Test fun voltageFieldsOfferBrazilianCommonNominals(){
+  val field=ToolCatalog.all.first{it.id=="single"}.fields.first{it.key=="v"}
+  assertTrue(field.options.any{it.value=="127" && it.label=="127 V"})
+  assertTrue(field.options.any{it.value=="220" && it.label=="220 V"})
+ }
+ @Test fun systemFieldOffersSingleAndThreePhase(){
+  val field=ToolCatalog.all.first{it.id=="drop"}.fields.first{it.key=="sys"}
+  assertEquals(listOf("1","3"),field.options.map{it.value})
+ }
  @Test fun ohm(){assertEquals("6,000 Ω",run("ohm",mapOf("v" to "12","i" to "2")).primaryValue)}
  @Test fun single(){assertEquals("2200,000 VA",run("single",mapOf("v" to "220","i" to "10","fp" to "0.8")).primaryValue)}
  @Test fun three(){assertEquals("6581,793 VA",run("three",mapOf("v" to "380","i" to "10","fp" to "1")).primaryValue)}

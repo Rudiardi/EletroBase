@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.clickable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -112,6 +113,8 @@ private fun Home(onSelect:(Tool)->Unit){
 @Composable
 private fun Calculator(tool:Tool,onBack:()->Unit,onSave:(Tool,Map<String,String>,CalcOutput)->Unit){
     val values=remember(tool.id){mutableStateMapOf<String,String>().apply{tool.fields.forEach{put(it.key,"")}}}
+    val selectedOptions=remember(tool.id){mutableStateMapOf<String,String>()}
+    val expandedOptions=remember(tool.id){mutableStateMapOf<String,Boolean>()}
     var result by remember(tool.id){mutableStateOf<CalcOutput?>(null)}
     var error by remember(tool.id){mutableStateOf<String?>(null)}
     var saved by remember(tool.id){mutableStateOf(false)}
@@ -124,11 +127,40 @@ private fun Calculator(tool:Tool,onBack:()->Unit,onSave:(Tool,Map<String,String>
             item{
                 TechCard("DADOS DE ENTRADA"){
                     tool.fields.forEach{field->
-                        OutlinedTextField(value=values[field.key]?: "",onValueChange={values[field.key]=it;result=null;error=null;saved=false},
-                            modifier=Modifier.fillMaxWidth().padding(top=7.dp),label={Text(field.label)},
-                            suffix={Text(field.unit,color=Cyan,fontFamily=FontFamily.Monospace)},singleLine=true,
-                            keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),
-                            colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Amber,unfocusedBorderColor=Edge,focusedLabelColor=Amber,cursorColor=Amber))
+                        if(field.options.isNotEmpty()){
+                            val selected=selectedOptions[field.key] ?: ""
+                            val custom=selected=="__custom__"
+                            val selectedLabel=field.options.firstOrNull{it.value==selected}?.label ?: ""
+                            Box(Modifier.fillMaxWidth().padding(top=7.dp)){
+                                OutlinedTextField(
+                                    value=if(custom) values[field.key] ?: "" else selectedLabel,
+                                    onValueChange={if(custom){values[field.key]=it;result=null;error=null;saved=false}},
+                                    modifier=Modifier.fillMaxWidth().clickable{expandedOptions[field.key]=true},
+                                    readOnly=!custom,label={Text(field.label)},singleLine=true,
+                                    suffix={if(field.unit.isNotBlank()) Text(field.unit,color=Cyan,fontFamily=FontFamily.Monospace)},
+                                    trailingIcon={TextButton(onClick={expandedOptions[field.key]=true}){Text("▾",color=Cyan)}},
+                                    keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),
+                                    colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Amber,unfocusedBorderColor=Edge,focusedLabelColor=Amber,cursorColor=Amber))
+                                DropdownMenu(expanded=expandedOptions[field.key]==true,onDismissRequest={expandedOptions[field.key]=false}){
+                                    field.options.forEach{option->
+                                        DropdownMenuItem(text={Text(option.label)},onClick={
+                                            selectedOptions[field.key]=option.value;values[field.key]=option.value
+                                            expandedOptions[field.key]=false;result=null;error=null;saved=false
+                                        })
+                                    }
+                                    DropdownMenuItem(text={Text("Personalizado",color=Amber)},onClick={
+                                        selectedOptions[field.key]="__custom__";values[field.key]=""
+                                        expandedOptions[field.key]=false;result=null;error=null;saved=false
+                                    })
+                                }
+                            }
+                        }else{
+                            OutlinedTextField(value=values[field.key]?: "",onValueChange={values[field.key]=it;result=null;error=null;saved=false},
+                                modifier=Modifier.fillMaxWidth().padding(top=7.dp),label={Text(field.label)},
+                                suffix={Text(field.unit,color=Cyan,fontFamily=FontFamily.Monospace)},singleLine=true,
+                                keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),
+                                colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Amber,unfocusedBorderColor=Edge,focusedLabelColor=Amber,cursorColor=Amber))
+                        }
                     }
                 }
             }
