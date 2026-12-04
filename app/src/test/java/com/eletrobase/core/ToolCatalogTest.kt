@@ -65,7 +65,7 @@ class ToolCatalogTest {
   }
  }
  @Test fun fuseLinkWarnsWhenSelectedRatingIsBelowTransformerCurrent(){
-  val r=run("fuse_link",mapOf("system" to "3","rating" to "150","primary" to "13800","secondary" to "380","impedance" to "4,5","family" to "K","link" to "5"))
+  val r=run("fuse_link",mapOf("system" to "3","rating" to "150","primary" to "13800","secondary" to "380","impedance" to "4,5","family" to "2","link" to "5"))
   assertTrue(r.premises.any{it.startsWith("ALERTA: elo informado abaixo")})
  }
 
