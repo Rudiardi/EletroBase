@@ -78,11 +78,11 @@ object ConduitOccupancyCalculator {
             premises = listOf(
                 "Limite de ocupação conforme quantidade total: 53% (1 cabo), 31% (2 cabos) ou 40% (3 ou mais).",
                 "Dext deve ser o diâmetro externo real do cabo, incluindo isolação/cobertura.",
-                "Dint deve ser o diâmetro interno útil real do eletroduto, conforme catálogo do fabricante."
+                "Dint adotado é o diâmetro mínimo de passagem de referência para PVC rígido roscável; confirme a família e o fabricante."
             ),
             alerts = listOf(
                 "ALERTA: diâmetros externos variam conforme fabricante, isolação e construção do cabo.",
-                "ALERTA: confirme dimensões internas do eletroduto e conexões no catálogo do fabricante.",
+                "ALERTA: a tabela usa passagem mínima de referência; confirme o modelo, classe e dimensões do fabricante, especialmente em eletrodutos flexíveis, metálicos ou PEAD.",
                 "ALERTA: verifique também comprimento, curvas, facilidade de enfiação e demais requisitos da instalação."
             ),
             source = "Critério de taxa de ocupação da ABNT NBR 5410:2004, item 6.2.11.1.6. Ferramenta de apoio; não substitui o projeto nem a consulta à norma vigente."
