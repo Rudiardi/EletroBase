@@ -46,7 +46,6 @@ private data class CableDraft(var quantity: String = "1", var diameter: String =
 @Composable
 fun ConduitCalculatorScreen(
     tool: Tool,
-    onBack: () -> Unit,
     onSave: (Tool, Map<String, String>, CalcOutput) -> Unit
 ) {
     val cables = remember { mutableStateListOf(CableDraft()) }
