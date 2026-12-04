@@ -1,26 +1,20 @@
 # EletroBase
+Aplicativo Android offline de apoio à engenharia elétrica.
 
-Caixa de ferramentas técnica de engenharia elétrica para Android — motor de cálculo offline, resultados rastreáveis e histórico local.
+## Funcionalidades
+- Calculadoras elétricas com memória de cálculo, premissas e alertas.
+- Listas suspensas para parâmetros com valores usuais (tensões nominais e tipo de sistema), sempre com "Personalizado" como última opção.
+- Entradas personalizadas preservam validação numérica e aceitam vírgula decimal.
+- Correntes de transformadores e estimativa de curto-circuito trifásico nos terminais secundários.
+- Histórico local de cálculos.
 
-> Ferramenta de apoio à engenharia. Não substitui projeto, inspeção, ensaio ou a responsabilidade técnica de profissional habilitado.
+## Build e publicação
+Requer JDK 17 e Android SDK compatível com compileSdk 34.
+```bash
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+```
+O workflow executa testes antes da compilação, publica o APK como artifact e, ao receber uma tag `v*`, anexa o APK a uma GitHub Release. Versão: 0.3.0.
 
-## Status
-
-Etapa 1 (fundação) concluída neste commit: motor de cálculo puro em Kotlin (independente da interface), validações, sistema de unidades, histórico local em JSON e testes JVM no CI. A UI funcional e as calculadoras da Etapa 2 chegam no próximo commit.
-
-## Arquitetura (camadas separadas)
-
-- `core/` — motor puro, sem dependências de Android: modelos tipados (`CalcModels`), validações (`Validators`), unidades (`Units`)
-- `data/` — persistência local (`HistoryStore`, `filesDir/history.json`)
-- `tools/`, `ui/`, `MainActivity` — camadas seguintes (interface e registro de ferramentas)
-- `.github/workflows/build-apk.yml` — CI: testes unitários + APK debug como artifact a cada push na `main`
-
-## Testes
-
-`gradle :app:testDebugUnitTest` — casos de referência verificados manualmente (conversões CV/HP, série AWG, validações de faixa).
-
-## APK via GitHub Actions
-
-1. Push na `main` dispara o workflow **Build APK**.
-2. Aba **Actions** → clique no run → artifact `EletroBase-debug-apk` (ZIP com `app-debug.apk`).
-3. APK debug: instalável para testes com "fontes desconhecidas"; não serve para loja.
+## Limitações técnicas
+As listas apresentam valores nominais usuais; confirme sempre placa, projeto e padrão da concessionária. O cálculo de curto-circuito simplificado assume rede primária infinita e não inclui impedâncias a montante, cabos, motores ou conexões. Os resultados não certificam conformidade normativa.
