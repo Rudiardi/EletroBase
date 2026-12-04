@@ -67,7 +67,7 @@ fun HistoryScreen(records: List<CalcRecord>, onClear: () -> Unit) {
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(records) { record ->
+                items(records, key = { it.id }) { record ->
                     TechCard(record.toolTitle) {
                         Text(
                             SimpleDateFormat("dd/MM/yyyy • HH:mm", Locale("pt", "BR")).format(Date(record.timestamp)),
