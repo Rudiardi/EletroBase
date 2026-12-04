@@ -95,6 +95,20 @@ object CommercialCatalog {
         CatalogGroup("ground_rod_length", "Hastes de aterramento — comprimentos", "m", values("1,50|2,00|2,40|3,00"))
     )
 
+    val breakerCurrentOptions: List<FieldOption> =
+        listOf("mcb_current", "mccb_current", "acb_current")
+            .flatMap { options(it) }
+            .distinctBy { it.value }
+            .sortedBy { it.value.toDoubleOrNull() ?: Double.MAX_VALUE }
+
+    val transformerRatingOptions: List<FieldOption> =
+        listOf("transformer_single", "transformer_pole", "transformer_power")
+            .flatMap { options(it) }
+            .distinctBy { it.value }
+            .sortedBy { it.value.replace(',', '.').toDoubleOrNull() ?: Double.MAX_VALUE }
+
+    val impedanceOptions: List<FieldOption> = options("transformer_impedance")
+
     fun group(id: String): CatalogGroup? = groups.firstOrNull { it.id == id }
 
     fun options(id: String): List<FieldOption> =
