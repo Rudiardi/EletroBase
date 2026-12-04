@@ -97,7 +97,7 @@ object ToolCatalog {
                 ),
                 listOf(
                     "Resistência calculada pela resistividade de referência a 20 °C: cobre 0,017241 e alumínio 0,028264 Ω·mm²/m.",
-                    "Reatância indutiva estimada em 0,08 Ω/km para 60 Hz; valor real depende da geometria, formação e espaçamento dos condutores.",
+                    "Reatância indutiva estimada em 0,08 Ω/km para 60 Hz e um condutor por fase; valor real depende da geometria, formação, espaçamento e quantidade de condutores em paralelo.",
                     "ALERTA: cálculo preliminar a 20 °C. Não considera elevação de resistência por temperatura de operação, efeito pelicular, proximidade nem dados específicos do fabricante.",
                     "ALERTA: confirme a queda de tensão admissível e as condições reais de instalação antes de especificar o cabo."
                 ),Verdict.ATENCAO)
