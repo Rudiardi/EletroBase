@@ -47,7 +47,6 @@ import com.eletrobase.ui.components.TechCard
 @Composable
 fun CalculatorScreen(
     tool: Tool,
-    onBack: () -> Unit,
     onSave: (Tool, Map<String, String>, CalcOutput) -> Unit
 ) {
     val values = remember(tool.id) {
