@@ -1,24 +1,23 @@
 # EletroBase
 Aplicativo Android offline de apoio à engenharia elétrica.
 
-## Etapas implementadas
-- Fundação Android em Kotlin e Jetpack Compose.
-- Motor de cálculos independente da interface, validações e conversões.
-- Histórico local de cálculos.
-- Calculadoras: Lei de Ohm; potência monofásica; potência trifásica equilibrada; fator de potência; queda de tensão CA com R/X informados; ocupação de eletroduto com dimensões informadas; verificação preliminar Ib ≤ In ≤ Iz com Iz já corrigida e informada.
-- Memória de cálculo com fórmula, premissas, alertas e fonte/limitações.
-- GitHub Actions separado para testes e APK.
+## Funcionalidades
+- Lei de Ohm; potência monofásica e trifásica equilibrada; fator de potência.
+- Queda de tensão CA com R e X informados.
+- Ocupação de eletroduto com dimensões e limite informados.
+- Verificação preliminar Ib ≤ In ≤ Iz com Iz corrigida informada.
+- Correntes primária/secundária de transformadores monofásicos e trifásicos.
+- Estimativa trifásica de curto-circuito nos terminais do transformador usando impedância percentual de placa.
+- Histórico local, memória de cálculo, premissas, alertas e pesquisa de ferramentas.
+- Ícone do aplicativo baseado na arte fornecida pelo usuário.
 
-## Compilar
-JDK 17 e Android SDK compatível com compileSdk 34.
+## Compilar e testar
+Requer JDK 17 e Android SDK compatível com compileSdk 34.
 ```bash
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug
 ```
-APK: app/build/outputs/apk/debug/app-debug.apk.
+APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Limitações técnicas
-Não incorpora tabelas normativas de ampacidade, limites de ocupação, curvas de proteção ou dados de fabricantes sem fonte/licença e validação. O usuário informa os parâmetros e deve conferir a referência técnica aplicável. Resultados preliminares não representam certificação nem conformidade integral.
-
-## Próximas etapas
-Projetos e agrupamento de cálculos; exportação PDF/CSV; proteção, curto-circuito, transformadores e distribuição; fotovoltaico, aterramento, máquinas e subestações; ferramentas de campo, biblioteca técnica e assistente.
+## Limitações de engenharia
+A corrente de curto-circuito é uma estimativa no terminal secundário e assume rede primária infinita; não inclui impedância da rede, cabos, motores ou conexões. Para estudos de proteção, dimensionamento e capacidade de interrupção, calcule as impedâncias completas e cenários pertinentes. Não há tabelas normativas ou curvas de fabricantes incorporadas sem fonte/licença e validação. Resultados não representam certificação nem conformidade integral.

@@ -4,7 +4,7 @@ package com.eletrobase.core
  * Versão do motor de cálculo. Todo cálculo salvo no histórico registra esta versão,
  * permitindo reproduzir resultados antigos.
  */
-const val ENGINE_VERSION = "1.0.0"
+const val ENGINE_VERSION = "1.1.0"
 
 /**
  * Veredito técnico exibido no cartão de resultado.

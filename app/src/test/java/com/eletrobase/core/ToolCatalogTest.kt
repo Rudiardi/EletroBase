@@ -1,5 +1,6 @@
 package com.eletrobase.core
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 class ToolCatalogTest {
@@ -11,6 +12,8 @@ class ToolCatalogTest {
  @Test fun drop(){assertEquals("4,000 V",run("drop",mapOf("sys" to "1","v" to "220","i" to "10","l" to "20","r" to "10","x" to "0","fp" to "1")).primaryValue)}
  @Test fun fill(){assertEquals("12,000 %",run("fill",mapOf("n" to "3","dc" to "4","de" to "20","lim" to "40")).primaryValue)}
  @Test fun ampacity(){assertEquals(Verdict.NAO_CONFORME,run("ampacity",mapOf("ib" to "20","inn" to "32","iz" to "25")).verdict)}
+ @Test fun transformerCurrents(){val r=run("transformer_current",mapOf("system" to "3","rating" to "100","primary" to "13800","secondary" to "380"));assertEquals("151,934 A",r.primaryValue);assertTrue(r.details.any{it.first=="Corrente primária"&&it.second=="4,184 A"})}
+ @Test fun transformerShortCircuit(){val r=run("transformer_fault",mapOf("rating" to "100","secondary" to "380","impedance" to "4"));assertEquals("3798,357 A",r.primaryValue);assertEquals(Verdict.ATENCAO,r.verdict)}
  @Test fun rejectsPf(){assertThrows(CalcException::class.java){run("single",mapOf("v" to "220","i" to "10","fp" to "1.2"))}}
  @Test fun rejectsPAboveS(){assertThrows(CalcException::class.java){run("pf",mapOf("p" to "1100","s" to "1000"))}}
  @Test fun rejectsSystem(){assertThrows(CalcException::class.java){run("drop",mapOf("sys" to "2","v" to "220","i" to "10","l" to "20","r" to "10","x" to "0","fp" to "1"))}}

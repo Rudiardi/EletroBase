@@ -26,6 +26,34 @@ object ToolCatalog {
             val s=sqrt(3.0)*v*i; val p=s*fp; val q=s*sqrt(1-fp*fp)
             result("Potência aparente",s,"VA","S = √3 × Vlinha × Ilinha; P = S × fp",listOf("Ativa" to (fmt(p)+" W"),"Reativa" to (fmt(q)+" var")),listOf("Sistema trifásico equilibrado; tensão entre fases."))
         },
+
+        Tool("transformer_current","Corrente de transformadores","Correntes primária e secundária a partir da potência nominal","Transformadores e curto-circuito",
+            listOf(FieldSpec("system","Sistema (1 mono; 3 tri)","1 ou 3"),FieldSpec("rating","Potência nominal","kVA"),FieldSpec("primary","Tensão primária","V"),FieldSpec("secondary","Tensão secundária","V"))) { x ->
+            val system=x.required("system")
+            if(system!=1.0 && system!=3.0) throw CalcException("Sistema deve ser 1 (monofásico) ou 3 (trifásico).")
+            val rating=Validators.positive("Potência nominal",x.required("rating"))*1000.0
+            val primary=Validators.positive("Tensão primária",x.required("primary"))
+            val secondary=Validators.positive("Tensão secundária",x.required("secondary"))
+            val factor=if(system==1.0) 1.0 else sqrt(3.0)
+            val ip=rating/(factor*primary)
+            val isec=rating/(factor*secondary)
+            result("Corrente nominal secundária",isec,"A","I = S / V (monofásico); I = S / (√3 × Vlinha) (trifásico)",
+                listOf("Corrente primária" to (fmt(ip)+" A"),"Corrente secundária" to (fmt(isec)+" A"),"Relação de tensão" to fmt(primary/secondary)),
+                listOf("Potência aparente nominal informada em kVA.","Trifásico: tensões entre fases e sistema equilibrado.","Cálculo ideal; não inclui perdas, taps, tolerâncias ou sobrecarga."))
+        },
+        Tool("transformer_fault","Curto-circuito nos terminais do transformador","Estimativa trifásica usando impedância percentual de placa","Transformadores e curto-circuito",
+            listOf(FieldSpec("rating","Potência nominal do transformador","kVA"),FieldSpec("secondary","Tensão secundária entre fases","V"),FieldSpec("impedance","Impedância percentual de placa","%"))) { x ->
+            val rating=Validators.positive("Potência nominal",x.required("rating"))*1000.0
+            val voltage=Validators.positive("Tensão secundária",x.required("secondary"))
+            val z=Validators.inRange("Impedância percentual",x.required("impedance"),0.01,100.0)
+            val nominal=rating/(sqrt(3.0)*voltage)
+            val fault=nominal*100.0/z
+            val shortCircuitPower=sqrt(3.0)*voltage*fault
+            result("Corrente de curto-circuito presumida",fault,"A","Icc ≈ In × (100 / Z%) ; In = S / (√3 × V)",
+                listOf("Corrente nominal secundária" to (fmt(nominal)+" A"),"Potência de curto-circuito equivalente" to (fmt(shortCircuitPower/1000.0)+" kVA"),"Impedância de placa" to (fmt(z)+" %")),
+                listOf("Estimativa trifásica no terminal secundário do transformador.","Assume rede primária de potência de curto-circuito infinita e despreza impedância a montante, cabos, motores e conexões.","Não usar isoladamente para selecionar disjuntores ou comprovar capacidade de interrupção; inclua impedâncias reais e cenários de operação."),
+                Verdict.ATENCAO)
+        },
         Tool("pf","Fator de potência","Calcule fp a partir de P e S","Calculadoras rápidas",
             listOf(FieldSpec("p","Potência ativa","W"),FieldSpec("s","Potência aparente","VA"))) { x ->
             val p=Validators.positive("Potência ativa",x.required("p")); val s=Validators.positive("Potência aparente",x.required("s"))
