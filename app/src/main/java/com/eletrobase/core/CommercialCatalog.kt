@@ -100,8 +100,15 @@ object CommercialCatalog {
     fun options(id: String): List<FieldOption> =
         group(id)?.values?.map { FieldOption(it.value, it.label) }.orEmpty()
 
-    val voltageOptions: List<FieldOption> = listOf("voltage_dc", "voltage_ac_bt", "voltage_mt", "voltage_at")
-        .flatMap { options(it) }
-        .distinctBy { it.value }
-        .map { item -> FieldOption(item.value, item.label + if (item.value.toDoubleOrNull() != null && item.value.toDouble() >= 1000.0) " V" else "") }
+    private fun voltsFromKv(value: String): String =
+        (value.replace(',', '.').toDouble() * 1000.0).toLong().toString()
+
+    val voltageOptions: List<FieldOption> =
+        listOf("voltage_dc", "voltage_ac_bt").flatMap { options(it) }.map {
+            FieldOption(it.value, "${it.label} V")
+        } + listOf("voltage_mt", "voltage_at").flatMap { id ->
+            options(id).map { item ->
+                FieldOption(voltsFromKv(item.value), "${item.label} kV")
+            }
+        }
 }
