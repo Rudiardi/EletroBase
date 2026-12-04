@@ -8,18 +8,7 @@ private fun result(label: String, value: Double, unit: String, formula: String, 
     CalcOutput(verdict, label, fmt(value) + (if (unit.isBlank()) "" else " " + unit), details, formula, notes, notes.filter { it.startsWith("ALERTA:") }, "Equação fundamental; parâmetros e limites específicos devem ser verificados no projeto e na norma aplicável.")
 
 object ToolCatalog {
-    private val voltageOptions = listOf(
-        FieldOption("12","12 V"), FieldOption("24","24 V"), FieldOption("48","48 V"),
-        FieldOption("110","110 V"), FieldOption("115","115 V"), FieldOption("120","120 V"),
-        FieldOption("127","127 V"), FieldOption("208","208 V"), FieldOption("220","220 V"),
-        FieldOption("230","230 V"), FieldOption("240","240 V"), FieldOption("254","254 V"),
-        FieldOption("380","380 V"), FieldOption("400","400 V"), FieldOption("440","440 V"),
-        FieldOption("480","480 V"), FieldOption("600","600 V"), FieldOption("690","690 V"),
-        FieldOption("1000","1.000 V"), FieldOption("2300","2.300 V"), FieldOption("4160","4.160 V"),
-        FieldOption("6600","6.600 V"), FieldOption("11000","11.000 V"), FieldOption("13800","13.800 V"),
-        FieldOption("23000","23.000 V"), FieldOption("34500","34.500 V"), FieldOption("69000","69.000 V"),
-        FieldOption("138000","138.000 V")
-    )
+    private val voltageOptions = CommercialCatalog.voltageOptions
     private val systemOptions = listOf(FieldOption("1","Monofásico"),FieldOption("3","Trifásico"))
     val all = listOf(
         Tool("ohm","Lei de Ohm","Tensão, corrente, resistência e potência","Calculadoras rápidas",
