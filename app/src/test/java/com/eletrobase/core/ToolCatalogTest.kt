@@ -14,6 +14,22 @@ class ToolCatalogTest {
   val field=ToolCatalog.all.first{it.id=="drop"}.fields.first{it.key=="sys"}
   assertEquals(listOf("1","3"),field.options.map{it.value})
  }
+ @Test fun ampacityProtectionUsesCommercialBreakerCurrents(){
+  val field=ToolCatalog.all.first{it.id=="ampacity"}.fields.first{it.key=="inn"}
+  assertTrue(field.options.any{it.value=="16"})
+  assertTrue(field.options.any{it.value=="630"})
+  assertTrue(field.options.any{it.value=="6300"})
+ }
+ @Test fun transformerRatingUsesCommercialCatalog(){
+  val field=ToolCatalog.all.first{it.id=="transformer_current"}.fields.first{it.key=="rating"}
+  assertTrue(field.options.any{it.value=="37,5"})
+  assertTrue(field.options.any{it.value=="5000"})
+ }
+ @Test fun transformerImpedanceUsesReferenceValues(){
+  val field=ToolCatalog.all.first{it.id=="transformer_fault"}.fields.first{it.key=="impedance"}
+  assertTrue(field.options.any{it.value=="4,0"})
+  assertTrue(field.options.any{it.value=="6,0"})
+ }
  @Test fun ohm(){assertEquals("6,000 Ω",run("ohm",mapOf("v" to "12","i" to "2")).primaryValue)}
  @Test fun single(){assertEquals("2200,000 VA",run("single",mapOf("v" to "220","i" to "10","fp" to "0.8")).primaryValue)}
  @Test fun three(){assertEquals("6581,793 VA",run("three",mapOf("v" to "380","i" to "10","fp" to "1")).primaryValue)}
