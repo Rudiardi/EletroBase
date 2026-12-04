@@ -31,8 +31,6 @@ object FuseLinkSizing {
         val primaryVoltage = Validators.positive("Tensão primária", x.required("primary"))
         val secondaryVoltage = Validators.positive("Tensão secundária", x.required("secondary"))
         val impedance = Validators.inRange("Impedância percentual", x.required("impedance"), 0.01, 100.0)
-        val family = x.required("family").toIntOrNull()?.let { it.toString() }
-            ?: x.required("family").toIntOrNull()?.toString()
         val familyCode = x.required("family").toString()
         if (familyCode !in currentsByFamily.keys) throw CalcException("Selecione um elo tipo H, K ou T.")
         val linkCurrentValue = Validators.positive("Corrente nominal do elo", x.required("link"))
@@ -70,8 +68,8 @@ object FuseLinkSizing {
                 "Relação elo / corrente primária" to (fmt(linkToLoadRatio) + " ×"),
                 "Curto-circuito secundário estimado" to (fmt(secondaryFault) + " A"),
                 "Curto-circuito referido ao primário" to (fmt(primaryFault) + " A"),
-                "Ponto de inrush de referência (100 ms)" to (fmt(inrushAt100ms) + " A",
-                "Ponto de inrush de referência (10 ms)" to (fmt(inrushAt10ms) + " A"
+                "Ponto de inrush de referência (100 ms)" to (fmt(inrushAt100ms) + " A"),
+                "Ponto de inrush de referência (10 ms)" to (fmt(inrushAt10ms) + " A")
             ),
             formula = "Ip = S / (k × Vp); Is = S / (k × Vs); Icc ≈ In × 100 / Z%",
             premises = listOf(
