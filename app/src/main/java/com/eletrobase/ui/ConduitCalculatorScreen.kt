@@ -1,6 +1,7 @@
 package com.eletrobase.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -80,27 +81,54 @@ fun ConduitCalculatorScreen(
                     cables.forEachIndexed { index, cable ->
                         Spacer(Modifier.height(8.dp))
                         Text("Cabo ${index + 1}", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedTextField(
-                                value = cable.quantity,
-                                onValueChange = { cables[index] = cable.copy(quantity = it); output = null; saved = false },
-                                modifier = Modifier.weight(0.8f),
-                                label = { Text("Quantidade") },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                shape = MaterialTheme.shapes.medium
-                            )
-                            OutlinedTextField(
-                                value = cable.diameter,
-                                onValueChange = { cables[index] = cable.copy(diameter = it); output = null; saved = false },
-                                modifier = Modifier.weight(1.2f),
-                                label = { Text("Diâmetro externo") },
-                                suffix = { Text("mm", fontFamily = FontFamily.Monospace) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                shape = MaterialTheme.shapes.medium
-                            )
-                            if (cables.size > 1) TextButton(onClick = { cables.removeAt(index); output = null; saved = false }) { Text("×") }
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            if (maxWidth < 360.dp) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    OutlinedTextField(
+                                        value = cable.quantity,
+                                        onValueChange = { cables[index] = cable.copy(quantity = it); output = null; saved = false },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        label = { Text("Quantidade") },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        shape = MaterialTheme.shapes.medium
+                                    )
+                                    OutlinedTextField(
+                                        value = cable.diameter,
+                                        onValueChange = { cables[index] = cable.copy(diameter = it); output = null; saved = false },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        label = { Text("Diâmetro externo") },
+                                        suffix = { Text("mm", fontFamily = FontFamily.Monospace) },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                        shape = MaterialTheme.shapes.medium
+                                    )
+                                    if (cables.size > 1) TextButton(onClick = { cables.removeAt(index); output = null; saved = false }) { Text("Remover cabo") }
+                                }
+                            } else {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    OutlinedTextField(
+                                        value = cable.quantity,
+                                        onValueChange = { cables[index] = cable.copy(quantity = it); output = null; saved = false },
+                                        modifier = Modifier.weight(0.8f),
+                                        label = { Text("Quantidade") },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        shape = MaterialTheme.shapes.medium
+                                    )
+                                    OutlinedTextField(
+                                        value = cable.diameter,
+                                        onValueChange = { cables[index] = cable.copy(diameter = it); output = null; saved = false },
+                                        modifier = Modifier.weight(1.2f),
+                                        label = { Text("Diâmetro externo") },
+                                        suffix = { Text("mm", fontFamily = FontFamily.Monospace) },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                        shape = MaterialTheme.shapes.medium
+                                    )
+                                    if (cables.size > 1) TextButton(onClick = { cables.removeAt(index); output = null; saved = false }) { Text("×") }
+                                }
+                            }
                         }
                     }
                     OutlinedButton(onClick = { if (cables.size < 20) cables.add(CableDraft()); output = null; saved = false }, modifier = Modifier.fillMaxWidth()) {
@@ -168,21 +196,21 @@ fun ConduitCalculatorScreen(
                 item {
                     TechCard("Resultado • ${out.verdict.rotulo}") {
                         Text(out.primaryLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(out.primaryValue, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary)
+                        Text(out.primaryValue, modifier = Modifier.fillMaxWidth(), fontSize = 28.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary, softWrap = true)
                         out.details.forEach { (label, value) ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(value, fontFamily = FontFamily.Monospace)
+                            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(label, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true, style = MaterialTheme.typography.bodySmall)
+                                Text(value, modifier = Modifier.fillMaxWidth(), fontFamily = FontFamily.Monospace, softWrap = true)
                             }
                         }
                     }
                 }
                 item {
                     TechCard("Memória de cálculo") {
-                        Text(out.formula)
-                        out.premises.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        out.alerts.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary) }
-                        Text(out.source, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(out.formula, modifier = Modifier.fillMaxWidth(), softWrap = true)
+                        out.premises.forEach { Text("• $it", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true) }
+                        out.alerts.forEach { Text("• $it", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary, softWrap = true) }
+                        Text(out.source, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true)
                     }
                 }
                 item {
