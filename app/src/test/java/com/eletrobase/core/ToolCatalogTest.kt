@@ -1,0 +1,17 @@
+package com.eletrobase.core
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+class ToolCatalogTest {
+ private fun run(id:String,v:Map<String,String>)=ToolCatalog.all.first{it.id==id}.compute(Inputs(v))
+ @Test fun ohm(){assertEquals("6,000 Ω",run("ohm",mapOf("v" to "12","i" to "2")).primaryValue)}
+ @Test fun single(){assertEquals("2200,000 VA",run("single",mapOf("v" to "220","i" to "10","fp" to "0.8")).primaryValue)}
+ @Test fun three(){assertEquals("6581,793 VA",run("three",mapOf("v" to "380","i" to "10","fp" to "1")).primaryValue)}
+ @Test fun pf(){assertEquals("0,800",run("pf",mapOf("p" to "800","s" to "1000")).primaryValue)}
+ @Test fun drop(){assertEquals("4,000 V",run("drop",mapOf("sys" to "1","v" to "220","i" to "10","l" to "20","r" to "10","x" to "0","fp" to "1")).primaryValue)}
+ @Test fun fill(){assertEquals("12,000 %",run("fill",mapOf("n" to "3","dc" to "4","de" to "20","lim" to "40")).primaryValue)}
+ @Test fun ampacity(){assertEquals(Verdict.NAO_CONFORME,run("ampacity",mapOf("ib" to "20","inn" to "32","iz" to "25")).verdict)}
+ @Test fun rejectsPf(){assertThrows(CalcException::class.java){run("single",mapOf("v" to "220","i" to "10","fp" to "1.2"))}}
+ @Test fun rejectsPAboveS(){assertThrows(CalcException::class.java){run("pf",mapOf("p" to "1100","s" to "1000"))}}
+ @Test fun rejectsSystem(){assertThrows(CalcException::class.java){run("drop",mapOf("sys" to "2","v" to "220","i" to "10","l" to "20","r" to "10","x" to "0","fp" to "1"))}}
+}
