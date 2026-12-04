@@ -1,5 +1,6 @@
 package com.eletrobase.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -29,6 +30,8 @@ fun App(store: HistoryStore) {
     var selected by remember { mutableStateOf<Tool?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
     val history = remember(refresh) { store.load().sortedByDescending { it.timestamp } }
+
+    BackHandler(enabled = selected != null) { selected = null }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
