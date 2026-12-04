@@ -22,7 +22,8 @@ class UnitsTest {
     @Test
     fun serieAwg() {
         assertEquals(5.2622, Units.awgToMm2(10.0), 1e-3)
-        assertEquals(107.17, Units.awgToMm2(-3.0), 1e-2)
+        // A fórmula AWG contínua aplicada a -3 (4/0) resulta em 107,2193 mm².
+        assertEquals(107.2193, Units.awgToMm2(-3.0), 1e-2)
         assertEquals(10.0, Units.mm2ToAwg(5.2622), 1e-3)
     }
 
