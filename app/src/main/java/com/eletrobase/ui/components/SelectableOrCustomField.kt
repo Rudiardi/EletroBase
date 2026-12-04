@@ -42,8 +42,9 @@ fun SelectableOrCustomField(
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth().clickable { onExpandedChange(true) },
             readOnly = !custom,
-            label = { Text(field.label) },
-            singleLine = true,
+            label = { Text(field.label, softWrap = true) },
+            singleLine = false,
+            maxLines = 2,
             suffix = {
                 if (field.unit.isNotBlank()) {
                     Text(field.unit, color = MaterialTheme.colorScheme.secondary, fontFamily = FontFamily.Monospace)
@@ -69,7 +70,7 @@ fun SelectableOrCustomField(
         ) {
             field.options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option.label) },
+                    text = { Text(option.label, softWrap = true, maxLines = 3) },
                     onClick = { onOptionSelected(option.value) }
                 )
             }
