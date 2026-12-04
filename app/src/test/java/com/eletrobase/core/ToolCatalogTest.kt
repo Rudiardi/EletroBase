@@ -54,14 +54,14 @@ class ToolCatalogTest {
  @Test fun rejectsPAboveS(){assertThrows(CalcException::class.java){run("pf",mapOf("p" to "1100","s" to "1000"))}}
  @Test fun rejectsSystem(){assertThrows(CalcException::class.java){run("drop",mapOf("sys" to "2","v" to "220","i" to "10","l" to "20","material" to "1","section" to "10","fp" to "1"))}}
  @Test fun fuseLinkPreliminaryCalculatesPrimaryCurrentAndInrushPoints(){
-  val r=run("fuse_link",mapOf("system" to "3","rating" to "150","primary" to "13800","secondary" to "380","impedance" to "4,5","family" to "K","link" to "10"))
+  val r=run("fuse_link",mapOf("system" to "3","rating" to "150","primary" to "13800","secondary" to "380","impedance" to "4,5","family" to "2","link" to "10"))
   assertEquals("6,276 A",r.primaryValue)
   assertTrue(r.details.any{it.first=="Ponto de inrush de referência (100 ms)"})
   assertEquals(Verdict.ATENCAO,r.verdict)
  }
  @Test fun fuseLinkRejectsCurrentNotAvailableForFamily(){
   assertThrows(CalcException::class.java){
-   run("fuse_link",mapOf("system" to "3","rating" to "150","primary" to "13800","secondary" to "380","impedance" to "4,5","family" to "H","link" to "10"))
+   run("fuse_link",mapOf("system" to "3","rating" to "150","primary" to "13800","secondary" to "380","impedance" to "4,5","family" to "1","link" to "10"))
   }
  }
  @Test fun fuseLinkWarnsWhenSelectedRatingIsBelowTransformerCurrent(){
