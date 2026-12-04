@@ -16,6 +16,16 @@ data class ConduitOccupancyResult(
 )
 
 object ConduitOccupancyCalculator {
+    // Diâmetro mínimo de passagem (gabarito) para eletroduto rígido roscável.
+    // Referência dimensional conservadora; confirmar fabricante e classe do produto.
+    private val minimumPassageByDn = mapOf(
+        20 to 15.3, 25 to 20.2, 32 to 26.4, 40 to 34.8, 50 to 40.0,
+        60 to 51.4, 75 to 65.7, 85 to 78.0, 110 to 101.1
+    )
+
+    fun minimumInternalDiameter(dnMm: Int): Double =
+        minimumPassageByDn[dnMm] ?: throw CalcException("Diâmetro nominal não disponível na tabela de referência.")
+
     fun calculate(cables: List<ConduitCableEntry>, internalDiameterMm: Double): ConduitOccupancyResult {
         if (cables.isEmpty()) throw CalcException("Adicione pelo menos um tipo de cabo.")
         if (!internalDiameterMm.isFinite() || internalDiameterMm <= 0.0) {
