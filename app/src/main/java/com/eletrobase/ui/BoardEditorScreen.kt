@@ -101,11 +101,11 @@ fun BoardEditorScreen() {
         item {
             Row(verticalAlignment=Alignment.CenterVertically, modifier=Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
-                    Text("ELETROBASE  /  PROJETOS",color=Violet,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
-                    Text("Montador de quadros",color=BoardInk,fontSize=24.sp,fontWeight=FontWeight.Bold)
-                    Text("Um único espaço para criar, organizar e editar seu quadro.",color=BoardMuted,fontSize=12.sp)
+                    Text("ELETROBASE  /  PROJETOS",color=Color.White.copy(alpha=0.82f),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
+                    Text("Montador de quadros",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)
+                    Text("Um único espaço para criar, organizar e editar seu quadro.",color=Color.White.copy(alpha=0.88f),fontSize=12.sp)
                 }
-                Button(onClick={save()},shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=Violet)) { Text("Salvar") }
+                Button(onClick={save()},shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.White,contentColor=Violet)) { Text("Salvar") }
             }
         }
         item {
