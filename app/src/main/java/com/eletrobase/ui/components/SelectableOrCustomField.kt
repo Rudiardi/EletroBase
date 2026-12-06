@@ -68,7 +68,7 @@ fun SelectableOrCustomField(
             expanded = expanded,
             onDismissRequest = { onExpandedChange(false) }
         ) {
-            field.options.forEach { option ->
+            field.options.take(4).forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option.label, softWrap = true, maxLines = 3) },
                     onClick = { onOptionSelected(option.value) }
