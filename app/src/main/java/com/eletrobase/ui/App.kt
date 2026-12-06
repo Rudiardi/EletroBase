@@ -1,5 +1,6 @@
 package com.eletrobase.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -29,6 +30,8 @@ fun App(store: HistoryStore) {
     var selected by remember { mutableStateOf<Tool?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
     val history = remember(refresh) { store.load().sortedByDescending { it.timestamp } }
+
+    BackHandler(enabled = selected != null) { selected = null }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -62,7 +65,6 @@ fun App(store: HistoryStore) {
             when {
                 selected?.id == "fill" -> ConduitCalculatorScreen(
                     tool = selected!!,
-                    onBack = { selected = null },
                     onSave = { tool, raw, out ->
                         val summary = raw.entries.joinToString(" • ") { it.key + ": " + it.value }
                         val now = System.currentTimeMillis()
@@ -72,7 +74,6 @@ fun App(store: HistoryStore) {
                 )
                 selected != null -> CalculatorScreen(
                     tool = selected!!,
-                    onBack = { selected = null }
                 ) { tool, raw, out ->
                     val summary = raw.entries.joinToString(" • ") { it.key + ": " + it.value }
                     val now = System.currentTimeMillis()

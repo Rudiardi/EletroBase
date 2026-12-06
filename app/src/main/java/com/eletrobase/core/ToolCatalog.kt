@@ -8,18 +8,7 @@ private fun result(label: String, value: Double, unit: String, formula: String, 
     CalcOutput(verdict, label, fmt(value) + (if (unit.isBlank()) "" else " " + unit), details, formula, notes, notes.filter { it.startsWith("ALERTA:") }, "Equação fundamental; parâmetros e limites específicos devem ser verificados no projeto e na norma aplicável.")
 
 object ToolCatalog {
-    private val voltageOptions = listOf(
-        FieldOption("12","12 V"), FieldOption("24","24 V"), FieldOption("48","48 V"),
-        FieldOption("110","110 V"), FieldOption("115","115 V"), FieldOption("120","120 V"),
-        FieldOption("127","127 V"), FieldOption("208","208 V"), FieldOption("220","220 V"),
-        FieldOption("230","230 V"), FieldOption("240","240 V"), FieldOption("254","254 V"),
-        FieldOption("380","380 V"), FieldOption("400","400 V"), FieldOption("440","440 V"),
-        FieldOption("480","480 V"), FieldOption("600","600 V"), FieldOption("690","690 V"),
-        FieldOption("1000","1.000 V"), FieldOption("2300","2.300 V"), FieldOption("4160","4.160 V"),
-        FieldOption("6600","6.600 V"), FieldOption("11000","11.000 V"), FieldOption("13800","13.800 V"),
-        FieldOption("23000","23.000 V"), FieldOption("34500","34.500 V"), FieldOption("69000","69.000 V"),
-        FieldOption("138000","138.000 V")
-    )
+    private val voltageOptions = CommercialCatalog.voltageOptions
     private val systemOptions = listOf(FieldOption("1","Monofásico"),FieldOption("3","Trifásico"))
     val all = listOf(
         Tool("ohm","Lei de Ohm","Tensão, corrente, resistência e potência","Calculadoras rápidas",
@@ -41,7 +30,7 @@ object ToolCatalog {
         },
 
         Tool("transformer_current","Corrente de transformadores","Correntes primária e secundária a partir da potência nominal","Transformadores e curto-circuito",
-            listOf(FieldSpec("system","Sistema","", options=systemOptions),FieldSpec("rating","Potência nominal","kVA"),FieldSpec("primary","Tensão primária","V", options=voltageOptions),FieldSpec("secondary","Tensão secundária","V", options=voltageOptions))) { x ->
+            listOf(FieldSpec("system","Sistema","", options=systemOptions),FieldSpec("rating","Potência nominal","kVA", options=CommercialCatalog.transformerRatingOptions),FieldSpec("primary","Tensão primária","V", options=voltageOptions),FieldSpec("secondary","Tensão secundária","V", options=voltageOptions))) { x ->
             val system=x.required("system")
             if(system!=1.0 && system!=3.0) throw CalcException("Sistema deve ser 1 (monofásico) ou 3 (trifásico).")
             val rating=Validators.positive("Potência nominal",x.required("rating"))*1000.0
@@ -55,7 +44,7 @@ object ToolCatalog {
                 listOf("Potência aparente nominal informada em kVA.","Trifásico: tensões entre fases e sistema equilibrado.","Cálculo ideal; não inclui perdas, taps, tolerâncias ou sobrecarga."))
         },
         Tool("transformer_fault","Curto-circuito nos terminais do transformador","Estimativa trifásica usando impedância percentual de placa","Transformadores e curto-circuito",
-            listOf(FieldSpec("rating","Potência nominal do transformador","kVA"),FieldSpec("secondary","Tensão secundária entre fases","V", options=voltageOptions),FieldSpec("impedance","Impedância percentual de placa","%"))) { x ->
+            listOf(FieldSpec("rating","Potência nominal do transformador","kVA"),FieldSpec("secondary","Tensão secundária entre fases","V", options=voltageOptions),FieldSpec("impedance","Impedância percentual de placa","%", options=CommercialCatalog.impedanceOptions))) { x ->
             val rating=Validators.positive("Potência nominal",x.required("rating"))*1000.0
             val voltage=Validators.positive("Tensão secundária",x.required("secondary"))
             val z=Validators.inRange("Impedância percentual",x.required("impedance"),0.01,100.0)
@@ -73,13 +62,45 @@ object ToolCatalog {
             if(p>s) throw CalcException("A potência ativa não pode superar a potência aparente.")
             result("Fator de potência",p/s,"","fp = P / S",listOf("Potência reativa" to (fmt(sqrt(s*s-p*p))+" var")))
         },
-        Tool("drop","Queda de tensão CA","R e X do cabo devem ser informados","Instalações BT e MT",
-            listOf(FieldSpec("sys","Sistema","", options=systemOptions),FieldSpec("v","Tensão nominal","V", options=voltageOptions),FieldSpec("i","Corrente","A"),FieldSpec("l","Comprimento unidirecional","m"),FieldSpec("r","Resistência do cabo","Ω/km"),FieldSpec("x","Reatância do cabo","Ω/km"),FieldSpec("fp","Fator de potência","0–1"))) { x ->
+        Tool("drop","Queda de tensão CA","Cálculo automático por material e seção do condutor (60 Hz)","Instalações BT e MT",
+            listOf(
+                FieldSpec("sys","Sistema","", options=systemOptions),
+                FieldSpec("v","Tensão nominal","V", options=voltageOptions),
+                FieldSpec("i","Corrente","A"),
+                FieldSpec("l","Comprimento unidirecional","m"),
+                FieldSpec("material","Material do condutor","", options=listOf(FieldOption("1","Cobre"),FieldOption("2","Alumínio"))),
+                FieldSpec("section","Seção do condutor","mm²", options=CommercialCatalog.options("cable_metric")),
+                FieldSpec("fp","Fator de potência","0–1")
+            )) { x ->
             val sys=x.required("sys"); if(sys!=1.0 && sys!=3.0) throw CalcException("Sistema deve ser 1 (mono) ou 3 (trifásico).")
-            val v=Validators.positive("Tensão",x.required("v")); val i=Validators.positive("Corrente",x.required("i")); val l=Validators.positive("Comprimento",x.required("l"))/1000
-            val r=Validators.inRange("Resistência",x.required("r"),0.0,Double.MAX_VALUE); val xx=Validators.inRange("Reatância",x.required("x"),0.0,Double.MAX_VALUE); val fp=Validators.inRange("Fator de potência",x.required("fp"),0.0,1.0)
+            val v=Validators.positive("Tensão",x.required("v")); val i=Validators.positive("Corrente",x.required("i")); val l=Validators.positive("Comprimento",x.required("l"))/1000.0
+            val material=x.required("material")
+            val section=Validators.positive("Seção do condutor",x.required("section"))
+            val fp=Validators.inRange("Fator de potência",x.required("fp"),0.0,1.0)
+            val rho=when(material) {
+                1.0 -> 0.017241
+                2.0 -> 0.028264
+                else -> throw CalcException("Selecione cobre ou alumínio.")
+            }
+            val r=rho*1000.0/section
+            val xx=0.08
             val drop=(if(sys==1.0) 2.0 else sqrt(3.0))*i*l*(r*fp+xx*sqrt(1-fp*fp))
-            result("Queda de tensão",drop,"V","ΔV = k × I × L × (R × fp + X × senφ)",listOf("Queda percentual" to (fmt(drop/v*100)+" %"),"Tensão estimada na carga" to (fmt(v-drop)+" V")),listOf("ALERTA: R e X são fornecidos pelo usuário; identifique a fonte e a temperatura de referência.","ALERTA: resultado preliminar; não substitui verificação normativa completa."),Verdict.ATENCAO)
+            val materialName=if(material==1.0) "Cobre" else "Alumínio"
+            result("Queda de tensão",drop,"V","ΔV = k × I × L × (R × fp + X × senφ)",
+                listOf(
+                    "Queda percentual" to (fmt(drop/v*100)+" %"),
+                    "Tensão estimada na carga" to (fmt(v-drop)+" V"),
+                    "Material" to materialName,
+                    "Seção" to (fmt(section)+" mm²"),
+                    "Resistência adotada (20 °C)" to (fmt(r)+" Ω/km"),
+                    "Reatância adotada (60 Hz)" to "0,080 Ω/km"
+                ),
+                listOf(
+                    "Resistência calculada pela resistividade de referência a 20 °C: cobre 0,017241 e alumínio 0,028264 Ω·mm²/m.",
+                    "Reatância indutiva estimada em 0,08 Ω/km para 60 Hz e um condutor por fase; valor real depende da geometria, formação, espaçamento e quantidade de condutores em paralelo.",
+                    "ALERTA: cálculo preliminar a 20 °C. Não considera elevação de resistência por temperatura de operação, efeito pelicular, proximidade nem dados específicos do fabricante.",
+                    "ALERTA: confirme a queda de tensão admissível e as condições reais de instalação antes de especificar o cabo."
+                ),Verdict.ATENCAO)
         },
         Tool("fill","Ocupação de eletroduto","Condutores circulares de mesmo diâmetro","Instalações BT e MT",
             listOf(FieldSpec("n","Quantidade de condutores","un"),FieldSpec("dc","Diâmetro externo do condutor","mm"),FieldSpec("de","Diâmetro interno útil do eletroduto","mm"),FieldSpec("lim","Limite adotado pelo usuário","%"))) { x ->
@@ -90,9 +111,19 @@ object ToolCatalog {
             result("Ocupação",pct,"%","Ocupação = (Σ áreas externas / área interna útil) × 100",listOf("Área ocupada" to (fmt(n*PI*dc*dc/4)+" mm²"),"Área interna" to (fmt(PI*de*de/4)+" mm²"),"Limite informado" to (fmt(lim)+" %")),listOf("Limite informado pelo usuário; confirme o critério normativo aplicável."),if(ok) Verdict.CONFORME else Verdict.NAO_CONFORME)
         },
         Tool("ampacity","Verificação Ib ≤ In ≤ Iz","Use Iz já corrigida conforme os dados do projeto","Instalações BT e MT",
-            listOf(FieldSpec("ib","Corrente de projeto (Ib)","A"),FieldSpec("inn","Corrente nominal da proteção (In)","A"),FieldSpec("iz","Capacidade corrigida do condutor (Iz)","A"))) { x ->
+            listOf(FieldSpec("ib","Corrente de projeto (Ib)","A"),FieldSpec("inn","Corrente nominal da proteção (In)","A", options=CommercialCatalog.breakerCurrentOptions),FieldSpec("iz","Capacidade corrigida do condutor (Iz)","A"))) { x ->
             val ib=Validators.positive("Ib",x.required("ib")); val inn=Validators.positive("In",x.required("inn")); val iz=Validators.positive("Iz",x.required("iz")); val ok=ib<=inn && inn<=iz
             result("Verificação Ib ≤ In ≤ Iz",if(ok)1.0 else 0.0,if(ok)"APROVADO" else "REVISAR","Ib ≤ In ≤ Iz",listOf("Ib" to (fmt(ib)+" A"),"In" to (fmt(inn)+" A"),"Iz" to (fmt(iz)+" A")),listOf("ALERTA: Iz deve ser informado já corrigido por método de instalação, temperatura, agrupamento, isolação e demais fatores aplicáveis.","ALERTA: esta verificação isolada não comprova proteção completa nem conformidade normativa."),if(ok)Verdict.ATENCAO else Verdict.NAO_CONFORME)
-        }
+        },
+        Tool("fuse_link","Pré-dimensionamento de elo fusível","Corrente do transformador, inrush e pontos para coordenação","Transformadores e proteção",
+            listOf(
+                FieldSpec("system","Sistema","", options=systemOptions),
+                FieldSpec("rating","Potência nominal do transformador","kVA", options=CommercialCatalog.transformerRatingOptions),
+                FieldSpec("primary","Tensão primária","V", options=voltageOptions),
+                FieldSpec("secondary","Tensão secundária","V", options=voltageOptions),
+                FieldSpec("impedance","Impedância percentual de placa","%", options=CommercialCatalog.impedanceOptions),
+                FieldSpec("family","Família do elo","", options=FuseLinkSizing.familyOptions),
+                FieldSpec("link","Corrente nominal do elo","A", options=FuseLinkSizing.currentOptions)
+            )) { x -> FuseLinkSizing.calculate(x) }
     )
 }

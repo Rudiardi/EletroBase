@@ -1,6 +1,7 @@
 package com.eletrobase.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -45,29 +46,21 @@ private data class CableDraft(var quantity: String = "1", var diameter: String =
 @Composable
 fun ConduitCalculatorScreen(
     tool: Tool,
-    onBack: () -> Unit,
     onSave: (Tool, Map<String, String>, CalcOutput) -> Unit
 ) {
     val cables = remember { mutableStateListOf(CableDraft()) }
-    var conduitType by remember { mutableStateOf("PVC rígido") }
     var nominal by remember { mutableStateOf("20 mm (1/2\")") }
-    var internalDiameter by remember { mutableStateOf("") }
-    var expandedType by remember { mutableStateOf(false) }
     var expandedNominal by remember { mutableStateOf(false) }
     var output by remember { mutableStateOf<CalcOutput?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var saved by remember { mutableStateOf(false) }
 
-    val types = listOf("PVC rígido", "PVC flexível corrugado", "Aço galvanizado", "Outro")
-    val sizes = listOf("20 mm (1/2\")", "25 mm (3/4\")", "32 mm (1\")", "40 mm (1 1/4\")", "50 mm (1 1/2\")", "60 mm (2\")", "75 mm (2 1/2\")", "85 mm (3\")", "110 mm (4\")", "Outro / personalizado")
+    val sizes = listOf("20 mm (1/2\")", "25 mm (3/4\")", "32 mm (1\")", "40 mm (1 1/4\")", "50 mm (1 1/2\")", "60 mm (2\")", "75 mm (2 1/2\")", "85 mm (3\")", "110 mm (4\")")
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("‹ Voltar", color = MaterialTheme.colorScheme.primary) }
-            Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                Text(tool.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("Dimensionamento por taxa de ocupação", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
+            Text(tool.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, softWrap = true)
+            Text("Dimensionamento por taxa de ocupação", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true)
         }
         LazyColumn(
             Modifier.weight(1f),
@@ -80,27 +73,54 @@ fun ConduitCalculatorScreen(
                     cables.forEachIndexed { index, cable ->
                         Spacer(Modifier.height(8.dp))
                         Text("Cabo ${index + 1}", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedTextField(
-                                value = cable.quantity,
-                                onValueChange = { cables[index] = cable.copy(quantity = it); output = null; saved = false },
-                                modifier = Modifier.weight(0.8f),
-                                label = { Text("Quantidade") },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                shape = MaterialTheme.shapes.medium
-                            )
-                            OutlinedTextField(
-                                value = cable.diameter,
-                                onValueChange = { cables[index] = cable.copy(diameter = it); output = null; saved = false },
-                                modifier = Modifier.weight(1.2f),
-                                label = { Text("Diâmetro externo") },
-                                suffix = { Text("mm", fontFamily = FontFamily.Monospace) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                shape = MaterialTheme.shapes.medium
-                            )
-                            if (cables.size > 1) TextButton(onClick = { cables.removeAt(index); output = null; saved = false }) { Text("×") }
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            if (maxWidth < 360.dp) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    OutlinedTextField(
+                                        value = cable.quantity,
+                                        onValueChange = { cables[index] = cable.copy(quantity = it); output = null; saved = false },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        label = { Text("Quantidade") },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        shape = MaterialTheme.shapes.medium
+                                    )
+                                    OutlinedTextField(
+                                        value = cable.diameter,
+                                        onValueChange = { cables[index] = cable.copy(diameter = it); output = null; saved = false },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        label = { Text("Diâmetro externo") },
+                                        suffix = { Text("mm", fontFamily = FontFamily.Monospace) },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                        shape = MaterialTheme.shapes.medium
+                                    )
+                                    if (cables.size > 1) TextButton(onClick = { cables.removeAt(index); output = null; saved = false }) { Text("Remover cabo") }
+                                }
+                            } else {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    OutlinedTextField(
+                                        value = cable.quantity,
+                                        onValueChange = { cables[index] = cable.copy(quantity = it); output = null; saved = false },
+                                        modifier = Modifier.weight(0.8f),
+                                        label = { Text("Quantidade") },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        shape = MaterialTheme.shapes.medium
+                                    )
+                                    OutlinedTextField(
+                                        value = cable.diameter,
+                                        onValueChange = { cables[index] = cable.copy(diameter = it); output = null; saved = false },
+                                        modifier = Modifier.weight(1.2f),
+                                        label = { Text("Diâmetro externo") },
+                                        suffix = { Text("mm", fontFamily = FontFamily.Monospace) },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                        shape = MaterialTheme.shapes.medium
+                                    )
+                                    if (cables.size > 1) TextButton(onClick = { cables.removeAt(index); output = null; saved = false }) { Text("×") }
+                                }
+                            }
                         }
                     }
                     OutlinedButton(onClick = { if (cables.size < 20) cables.add(CableDraft()); output = null; saved = false }, modifier = Modifier.fillMaxWidth()) {
@@ -110,33 +130,31 @@ fun ConduitCalculatorScreen(
                 }
             }
             item {
-                TechCard("Dados do eletroduto") {
-                    Text("Tipo de eletroduto")
-                    Column {
-                        OutlinedButton(onClick = { expandedType = true }, modifier = Modifier.fillMaxWidth()) { Text(conduitType) }
-                        DropdownMenu(expanded = expandedType, onDismissRequest = { expandedType = false }) {
-                            types.forEach { DropdownMenuItem(text = { Text(it) }, onClick = { conduitType = it; expandedType = false }) }
-                        }
+                TechCard("Eletroduto PVC rígido roscável") {
+                    Text(
+                        "Selecione o diâmetro nominal comercial. O aplicativo usa o diâmetro mínimo de passagem de referência, sem exigir medição manual.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        softWrap = true
+                    )
+                    OutlinedButton(onClick = { expandedNominal = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(nominal, softWrap = true)
                     }
-                    Spacer(Modifier.height(8.dp))
-                    Text("Diâmetro nominal")
-                    Column {
-                        OutlinedButton(onClick = { expandedNominal = true }, modifier = Modifier.fillMaxWidth()) { Text(nominal) }
-                        DropdownMenu(expanded = expandedNominal, onDismissRequest = { expandedNominal = false }) {
-                            sizes.forEach { DropdownMenuItem(text = { Text(it) }, onClick = { nominal = it; expandedNominal = false }) }
-                        }
+                    DropdownMenu(expanded = expandedNominal, onDismissRequest = { expandedNominal = false }) {
+                        sizes.forEach { DropdownMenuItem(text = { Text(it) }, onClick = { nominal = it; expandedNominal = false; output = null; saved = false }) }
                     }
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = internalDiameter,
-                        onValueChange = { internalDiameter = it; output = null; saved = false },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Diâmetro interno útil real") },
-                        supportingText = { Text("Consulte o catálogo do fabricante. Não use o diâmetro nominal como se fosse o interno.") },
-                        suffix = { Text("mm", fontFamily = FontFamily.Monospace) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        shape = MaterialTheme.shapes.medium
+                    val dn = nominal.substringBefore(" ").toInt()
+                    val passage = ConduitOccupancyCalculator.minimumInternalDiameter(dn)
+                    Text(
+                        "Passagem mínima adotada: " + String.format(java.util.Locale("pt", "BR"), "%.1f mm", passage),
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Text(
+                        "Base: eletroduto rígido roscável, usando dimensão mínima de passagem (gabarito). Para outras famílias, classes ou fabricantes, confirme o catálogo.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall,
+                        softWrap = true
                     )
                 }
             }
@@ -148,7 +166,8 @@ fun ConduitCalculatorScreen(
                             val diameter = cable.diameter.trim().replace(',', '.').toDoubleOrNull() ?: throw CalcException("Informe o diâmetro externo do cabo ${index + 1}.")
                             ConduitCableEntry(quantity, diameter)
                         }
-                        val inner = internalDiameter.trim().replace(',', '.').toDoubleOrNull() ?: throw CalcException("Informe o diâmetro interno útil do eletroduto.")
+                        val dn = nominal.substringBefore(" ").toIntOrNull() ?: throw CalcException("Selecione um diâmetro nominal válido.")
+                        val inner = ConduitOccupancyCalculator.minimumInternalDiameter(dn)
                         output = ConduitOccupancyCalculator.toCalcOutput(ConduitOccupancyCalculator.calculate(parsed, inner))
                         error = null
                         saved = false
@@ -168,26 +187,28 @@ fun ConduitCalculatorScreen(
                 item {
                     TechCard("Resultado • ${out.verdict.rotulo}") {
                         Text(out.primaryLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(out.primaryValue, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary)
+                        Text(out.primaryValue, modifier = Modifier.fillMaxWidth(), fontSize = 28.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary, softWrap = true)
                         out.details.forEach { (label, value) ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(value, fontFamily = FontFamily.Monospace)
+                            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(label, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true, style = MaterialTheme.typography.bodySmall)
+                                Text(value, modifier = Modifier.fillMaxWidth(), fontFamily = FontFamily.Monospace, softWrap = true)
                             }
                         }
                     }
                 }
                 item {
                     TechCard("Memória de cálculo") {
-                        Text(out.formula)
-                        out.premises.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        out.alerts.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary) }
-                        Text(out.source, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(out.formula, modifier = Modifier.fillMaxWidth(), softWrap = true)
+                        out.premises.forEach { Text("• $it", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true) }
+                        out.alerts.forEach { Text("• $it", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary, softWrap = true) }
+                        Text(out.source, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true)
                     }
                 }
                 item {
                     OutlinedButton(onClick = {
-                        val raw = mutableMapOf("tipo_eletroduto" to conduitType, "diametro_nominal" to nominal, "diametro_interno_mm" to internalDiameter)
+                        val dn = nominal.substringBefore(" ").toInt()
+                        val inner = ConduitOccupancyCalculator.minimumInternalDiameter(dn)
+                        val raw = mutableMapOf("tipo_eletroduto" to "PVC rígido roscável", "diametro_nominal" to nominal, "passagem_minima_mm" to inner.toString())
                         cables.forEachIndexed { index, cable ->
                             raw["cabo_${index + 1}_quantidade"] = cable.quantity
                             raw["cabo_${index + 1}_diametro_externo_mm"] = cable.diameter

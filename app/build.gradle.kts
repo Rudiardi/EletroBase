@@ -17,7 +17,15 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // APK assinado com a chave debug do CI para distribuição/sideload.
+            // Para publicação em loja, substituir por uma chave de release protegida.
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 
