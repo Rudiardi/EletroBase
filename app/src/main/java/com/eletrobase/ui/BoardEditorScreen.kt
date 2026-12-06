@@ -87,7 +87,10 @@ fun BoardEditorScreen() {
             x=(0.06f + (parts.size % 4) * 0.19f).coerceAtMost(0.76f),
             y=if(parts.size % 8 < 4) 0.20f else 0.55f
         )
+        parts.add(p)
+        selectedId = p.id
         nextId += 1L
+        save()
     }
     fun updatePart(id: Long, transform: (BoardPart)->BoardPart) {
         val index=parts.indexOfFirst { it.id==id }
