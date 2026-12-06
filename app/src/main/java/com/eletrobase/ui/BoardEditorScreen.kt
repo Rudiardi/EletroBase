@@ -66,7 +66,7 @@ fun BoardEditorScreen() {
             }
         }
     }
-    nextId = maxOf(nextId.longValue, (parts.maxOfOrNull { it.id } ?: 0L) + 1L)
+    nextId = maxOf(nextId, (parts.maxOfOrNull { it.id } ?: 0L) + 1L)
     val selected = parts.firstOrNull { it.id == selectedId }
     fun save() {
         val array = JSONArray()
@@ -143,7 +143,7 @@ fun BoardEditorScreen() {
                             parts.forEach { part ->
                                 val isSelected=part.id==selectedId
                                 Box(
-                                    modifier=Modifier.offset { with(density) { IntOffset((part.x*boardWidth).roundToPx(),(part.y*boardHeight).roundToPx()) } }
+                                    modifier=Modifier.offset { with(density) { IntOffset((part.x*boardWidth.toPx()).toInt(),(part.y*boardHeight.toPx()).toInt()) } }
                                         .size(width=62.dp,height=92.dp).shadow(if(isSelected)8.dp else 2.dp,RoundedCornerShape(9.dp))
                                         .clip(RoundedCornerShape(9.dp)).background(if(isSelected)Color(0xFFF0EBFF) else Color(0xFFE8EAF0))
                                         .border(if(isSelected)2.dp else 1.dp,if(isSelected)Violet else Color(0xFFB7BDCA),RoundedCornerShape(9.dp))
