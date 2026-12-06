@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,7 +47,7 @@ fun BoardEditorScreen() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("board_editor", 0) }
     var boardName by remember { mutableStateOf(prefs.getString("board_name", "Quadro de distribuição") ?: "Quadro de distribuição") }
-    var nextId by remember { mutableLongStateOf(1L) }
+    var nextId by remember { mutableStateOf(1L) }
     var selectedId by remember { mutableStateOf<Long?>(null) }
     val parts = remember {
         mutableStateListOf<BoardPart>().apply {
@@ -65,7 +66,7 @@ fun BoardEditorScreen() {
             }
         }
     }
-    nextId.longValue = maxOf(nextId.longValue, (parts.maxOfOrNull { it.id } ?: 0L) + 1L)
+    nextId = maxOf(nextId.longValue, (parts.maxOfOrNull { it.id } ?: 0L) + 1L)
     val selected = parts.firstOrNull { it.id == selectedId }
     fun save() {
         val array = JSONArray()
@@ -134,22 +135,24 @@ fun BoardEditorScreen() {
                             .background(Color(0xFFF0F1F7)).border(1.dp,Color(0xFFE2E3EE),RoundedCornerShape(16.dp))
                     ) {
                         val density=LocalDensity.current
+                        val boardWidth=maxWidth-24.dp
+                        val boardHeight=maxHeight-24.dp
                         Box(Modifier.fillMaxSize().padding(12.dp).clip(RoundedCornerShape(12.dp))
                             .background(Color(0xFFFCFCFE)).border(1.dp,Color(0xFFD9DCE8),RoundedCornerShape(12.dp))) {
                             Box(Modifier.fillMaxWidth().height(7.dp).align(Alignment.Center).padding(horizontal=14.dp).background(Color(0xFFB8BDCA),RoundedCornerShape(4.dp)))
                             parts.forEach { part ->
                                 val isSelected=part.id==selectedId
                                 Box(
-                                    modifier=Modifier.offset { IntOffset((part.x*maxWidth).roundToPx(),(part.y*maxHeight).roundToPx()) }
+                                    modifier=Modifier.offset { with(density) { IntOffset((part.x*boardWidth).roundToPx(),(part.y*boardHeight).roundToPx()) } }
                                         .size(width=62.dp,height=92.dp).shadow(if(isSelected)8.dp else 2.dp,RoundedCornerShape(9.dp))
                                         .clip(RoundedCornerShape(9.dp)).background(if(isSelected)Color(0xFFF0EBFF) else Color(0xFFE8EAF0))
                                         .border(if(isSelected)2.dp else 1.dp,if(isSelected)Violet else Color(0xFFB7BDCA),RoundedCornerShape(9.dp))
                                         .clickable { selectedId=part.id }
-                                        .pointerInput(part.id,maxWidth,maxHeight) {
+                                        .pointerInput(part.id,boardWidth,boardHeight) {
                                             detectDragGestures(onDragStart={selectedId=part.id},onDrag={change,dragAmount->
                                                 change.consume()
-                                                val dx=with(density){dragAmount.x.toDp().value}/maxWidth.value
-                                                val dy=with(density){dragAmount.y.toDp().value}/maxHeight.value
+                                                val dx=with(density){dragAmount.x.toDp().value}/boardWidth.value
+                                                val dy=with(density){dragAmount.y.toDp().value}/boardHeight.value
                                                 updatePart(part.id){it.copy(x=(it.x+dx).coerceIn(0f,0.80f),y=(it.y+dy).coerceIn(0f,0.70f))}
                                             },onDragEnd={save()})
                                         }.padding(4.dp)
