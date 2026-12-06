@@ -80,14 +80,14 @@ fun BoardEditorScreen() {
     fun addPart(type: String) {
         val count = parts.count { it.type == type } + 1
         val p = BoardPart(
-            id=nextId.longValue, type=type,
+            id=nextId, type=type,
             name=when(type) { "DR" -> "Interruptor diferencial"; "DPS" -> "Proteção contra surtos"; "Barramento" -> "Barramento"; "Contator" -> "Contator"; "Relé" -> "Relé térmico"; else -> "Disjuntor " + count },
             rating=when(type) { "DR" -> "63"; "DPS" -> "20"; "Contator" -> "25"; else -> "16" },
             circuit=if(type=="Disjuntor") "C" + count else "",
             x=(0.06f + (parts.size % 4) * 0.19f).coerceAtMost(0.76f),
             y=if(parts.size % 8 < 4) 0.20f else 0.55f
         )
-        nextId.longValue += 1L\n        parts.add(p); selectedId=p.id; save()
+        nextId += 1L
     }
     fun updatePart(id: Long, transform: (BoardPart)->BoardPart) {
         val index=parts.indexOfFirst { it.id==id }
