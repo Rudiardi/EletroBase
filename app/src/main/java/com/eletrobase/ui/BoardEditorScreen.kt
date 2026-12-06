@@ -47,7 +47,6 @@ fun BoardEditorScreen() {
     val context = LocalContext.current
     val preferences = remember { context.getSharedPreferences("board_editor", 0) }
     var boardName by remember { mutableStateOf(preferences.getString("board_name", "Meu quadro") ?: "Meu quadro") }
-    var nextId by remember { mutableStateOf(1L) }
     val parts = remember {
         mutableStateListOf<BoardPart>().apply {
             val saved = preferences.getString("board_parts", "[]") ?: "[]"
@@ -68,6 +67,7 @@ fun BoardEditorScreen() {
             }
         }
     }
+    var nextId by remember { mutableStateOf((parts.maxOfOrNull { it.id } ?: 0L) + 1L) }
     val save: () -> Unit = {
         val array = JSONArray()
         parts.forEach { part ->
