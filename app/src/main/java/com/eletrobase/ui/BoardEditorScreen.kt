@@ -1,6 +1,7 @@
 package com.eletrobase.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
@@ -78,14 +79,14 @@ fun BoardEditorScreen() {
     fun addPart(type: String) {
         val count = parts.count { it.type == type } + 1
         val p = BoardPart(
-            id=nextId.longValue++, type=type,
+            id=nextId.longValue, type=type,
             name=when(type) { "DR" -> "Interruptor diferencial"; "DPS" -> "Proteção contra surtos"; "Barramento" -> "Barramento"; "Contator" -> "Contator"; "Relé" -> "Relé térmico"; else -> "Disjuntor " + count },
             rating=when(type) { "DR" -> "63"; "DPS" -> "20"; "Contator" -> "25"; else -> "16" },
             circuit=if(type=="Disjuntor") "C" + count else "",
             x=(0.06f + (parts.size % 4) * 0.19f).coerceAtMost(0.76f),
             y=if(parts.size % 8 < 4) 0.20f else 0.55f
         )
-        parts.add(p); selectedId=p.id; save()
+        nextId.longValue += 1L\n        parts.add(p); selectedId=p.id; save()
     }
     fun updatePart(id: Long, transform: (BoardPart)->BoardPart) {
         val index=parts.indexOfFirst { it.id==id }
@@ -143,6 +144,7 @@ fun BoardEditorScreen() {
                                         .size(width=62.dp,height=92.dp).shadow(if(isSelected)8.dp else 2.dp,RoundedCornerShape(9.dp))
                                         .clip(RoundedCornerShape(9.dp)).background(if(isSelected)Color(0xFFF0EBFF) else Color(0xFFE8EAF0))
                                         .border(if(isSelected)2.dp else 1.dp,if(isSelected)Violet else Color(0xFFB7BDCA),RoundedCornerShape(9.dp))
+                                        .clickable { selectedId=part.id }
                                         .pointerInput(part.id,maxWidth,maxHeight) {
                                             detectDragGestures(onDragStart={selectedId=part.id},onDrag={change,dragAmount->
                                                 change.consume()
