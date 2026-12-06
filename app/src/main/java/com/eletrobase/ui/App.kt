@@ -38,15 +38,16 @@ fun App(store: HistoryStore) {
         bottomBar = {
             NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 tonalElevation = 4.dp
             ) {
-                listOf("Ferramentas", "Histórico").forEach { label ->
+                listOf("Ferramentas", "Quadros", "Histórico").forEach { label ->
                     val isSelected = page == label
                     NavigationBarItem(
                         selected = isSelected,
                         onClick = { page = label; selected = null },
                         icon = {
-                            Text(if (label == "Ferramentas") "⌂" else "◷", fontSize = 21.sp)
+                            Text(when (label) { "Ferramentas" -> "⌂"; "Quadros" -> "▦"; else -> "◷" }, fontSize = 21.sp)
                         },
                         label = { Text(label) },
                         colors = NavigationBarItemDefaults.colors(
@@ -86,6 +87,7 @@ fun App(store: HistoryStore) {
                     refresh++
                 }
                 page == "Ferramentas" -> HomeScreen { selected = it }
+                page == "Quadros" -> BoardEditorScreen()
                 else -> HistoryScreen(history) { store.clear(); refresh++ }
             }
         }
