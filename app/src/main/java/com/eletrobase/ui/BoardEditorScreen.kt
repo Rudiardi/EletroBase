@@ -3,6 +3,7 @@ package com.eletrobase.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -136,15 +138,24 @@ fun BoardEditorScreen() {
         verticalArrangement=Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Row(verticalAlignment=Alignment.CenterVertically, modifier=Modifier.fillMaxWidth()) {
-                Column(Modifier.weight(1f)) {
-                    Text("ELETROBASE  /  PROJETOS",color=Color.White.copy(alpha=0.82f),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
-                    Text("Montador de quadros",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)
-                    Text("Um único espaço para criar, organizar e editar seu quadro.",color=Color.White.copy(alpha=0.88f),fontSize=12.sp)
-                }
-                Column(horizontalAlignment=Alignment.End, verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                    Button(onClick={save()},shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.White,contentColor=Violet)) { Text("Salvar") }
-                    TextButton(onClick={showProjects=true},contentPadding=PaddingValues(horizontal=8.dp,vertical=2.dp)) { Text("Projetos (${projects.size})",color=Color.White,fontSize=11.sp) }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = Violet)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF32256F), Color(0xFF7656E8), Color(0xFF4E67D8)))).padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("ELETROBASE  /  PROJETOS",color=Color.White.copy(alpha=0.78f),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
+                        Text("Montador de quadros",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold)
+                        Text(boardName,color=Color.White.copy(alpha=0.88f),fontSize=12.sp,maxLines=1)
+                    }
+                    Column(horizontalAlignment=Alignment.End, verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                        Button(onClick={save()},shape=RoundedCornerShape(13.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.White,contentColor=Violet)) { Text("Salvar") }
+                        TextButton(onClick={showProjects=true},contentPadding=PaddingValues(horizontal=8.dp,vertical=2.dp)) { Text("Projetos · ${projects.size}",color=Color.White,fontSize=11.sp) }
+                    }
                 }
             }
         }
@@ -191,10 +202,18 @@ fun BoardEditorScreen() {
                     OutlinedTextField(value=boardName,onValueChange={boardName=it},modifier=Modifier.fillMaxWidth(),
                         label={Text("Nome do projeto")},singleLine=true,shape=RoundedCornerShape(12.dp))
                     Text(parts.size.toString()+" componentes no quadro",color=BoardInk,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text("BIBLIOTECA RÁPIDA",color=BoardMuted,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                         listOf("Disjuntor","DR","DPS","Barramento","Contator","Relé").forEach { type ->
-                            Surface(onClick={addPart(type)},shape=RoundedCornerShape(12.dp),color=PaleViolet) {
-                                Text("+ "+type,modifier=Modifier.padding(horizontal=12.dp,vertical=10.dp),color=Violet,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+                            Surface(onClick={addPart(type)},shape=RoundedCornerShape(13.dp),color=Color(0xFF34343C),shadowElevation=2.dp) {
+                                Column(Modifier.width(82.dp).padding(horizontal=8.dp,vertical=11.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                    Box(Modifier.width(if(type=="Disjuntor")15.dp else 23.dp).height(34.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFE9ECEB)).border(1.dp,Color(0xFF9EA5A8),RoundedCornerShape(3.dp))) {
+                                        Box(Modifier.fillMaxWidth().height(4.dp).align(Alignment.TopCenter).background(Color(0xFFD94848)))
+                                        Box(Modifier.fillMaxWidth().height(4.dp).align(Alignment.BottomCenter).background(Color(0xFF9EA5A8)))
+                                    }
+                                    Text(type,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1)
+                                    Text("+ Adicionar",color=Color(0xFFD2C7FF),fontSize=9.sp)
+                                }
                             }
                         }
                     }
@@ -207,45 +226,75 @@ fun BoardEditorScreen() {
                     Text("ÁREA DE MONTAGEM",color=Violet,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
                     Text("Arraste os componentes para posicioná-los",color=BoardInk,fontSize=16.sp,fontWeight=FontWeight.Bold)
                     BoxWithConstraints(
-                        modifier=Modifier.fillMaxWidth().height(370.dp).clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFFF0F1F7)).border(1.dp,Color(0xFFE2E3EE),RoundedCornerShape(16.dp))
+                        modifier=Modifier.fillMaxWidth().height(440.dp).clip(RoundedCornerShape(18.dp))
+                            .background(Color(0xFFF3F0E8)).border(1.dp,Color(0xFFD8D2C6),RoundedCornerShape(18.dp))
                     ) {
                         val density=LocalDensity.current
-                        val boardWidth=maxWidth-24.dp
-                        val boardHeight=maxHeight-24.dp
-                        Box(Modifier.fillMaxSize().padding(12.dp).clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFFFCFCFE)).border(1.dp,Color(0xFFD9DCE8),RoundedCornerShape(12.dp))) {
-                            Box(Modifier.fillMaxWidth().height(7.dp).align(Alignment.Center).padding(horizontal=14.dp).background(Color(0xFFB8BDCA),RoundedCornerShape(4.dp)))
+                        val boardWidth=maxWidth-28.dp
+                        val boardHeight=maxHeight-28.dp
+                        Box(Modifier.fillMaxSize().padding(10.dp).clip(RoundedCornerShape(13.dp))
+                            .background(Color(0xFFFAF8F2)).border(1.dp,Color(0xFFD8D4CA),RoundedCornerShape(13.dp))) {
+                            Canvas(Modifier.fillMaxSize()) {
+                                val step = 12.dp.toPx()
+                                val minor = Color(0xFFEAE5D9)
+                                var x = 0f
+                                while (x < size.width) { drawLine(minor, androidx.compose.ui.geometry.Offset(x,0f), androidx.compose.ui.geometry.Offset(x,size.height), 0.55.dp.toPx()); x += step }
+                                var y = 0f
+                                while (y < size.height) { drawLine(minor, androidx.compose.ui.geometry.Offset(0f,y), androidx.compose.ui.geometry.Offset(size.width,y), 0.55.dp.toPx()); y += step }
+                                val railColor = Color(0xFF9CA3A8)
+                                listOf(0.30f,0.70f).forEach { ratio ->
+                                    val cy=size.height*ratio
+                                    drawLine(Color(0xFF737B80), androidx.compose.ui.geometry.Offset(18.dp.toPx(),cy+4.dp.toPx()), androidx.compose.ui.geometry.Offset(size.width-18.dp.toPx(),cy+4.dp.toPx()), 12.dp.toPx(), cap=androidx.compose.ui.graphics.StrokeCap.Round)
+                                    drawLine(railColor, androidx.compose.ui.geometry.Offset(18.dp.toPx(),cy), androidx.compose.ui.geometry.Offset(size.width-18.dp.toPx(),cy), 10.dp.toPx(), cap=androidx.compose.ui.graphics.StrokeCap.Round)
+                                    var hole=30.dp.toPx()
+                                    while(hole<size.width-28.dp.toPx()){
+                                        drawLine(Color(0xFFE4E7E6),androidx.compose.ui.geometry.Offset(hole,cy),androidx.compose.ui.geometry.Offset(hole+8.dp.toPx(),cy),2.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round)
+                                        hole+=22.dp.toPx()
+                                    }
+                                }
+                            }
                             parts.forEach { part ->
                                 val isSelected=part.id==selectedId
+                                val deviceWidth=when(part.type) {
+                                    "DR","DPS","Contator","Relé" -> 76.dp
+                                    "Barramento" -> 88.dp
+                                    else -> (48 + ((part.poles.filter{ch->ch.isDigit()}.toIntOrNull() ?: 1)-1)*13).dp
+                                }
                                 Box(
                                     modifier=Modifier.offset { with(density) { IntOffset((part.x*boardWidth.toPx()).toInt(),(part.y*boardHeight.toPx()).toInt()) } }
-                                        .size(width=62.dp,height=92.dp).shadow(if(isSelected)8.dp else 2.dp,RoundedCornerShape(9.dp))
-                                        .clip(RoundedCornerShape(9.dp)).background(if(isSelected)Color(0xFFF0EBFF) else Color(0xFFE8EAF0))
-                                        .border(if(isSelected)2.dp else 1.dp,if(isSelected)Violet else Color(0xFFB7BDCA),RoundedCornerShape(9.dp))
+                                        .size(width=deviceWidth,height=104.dp)
+                                        .shadow(if(isSelected)8.dp else 3.dp,RoundedCornerShape(5.dp))
+                                        .clip(RoundedCornerShape(5.dp))
+                                        .background(if(isSelected)Color(0xFFFDFBFF) else Color(0xFFF4F5F4))
+                                        .border(if(isSelected)2.dp else 1.dp,if(isSelected)Violet else Color(0xFF9EA5A8),RoundedCornerShape(5.dp))
                                         .clickable { selectedId=part.id }
                                         .pointerInput(part.id,boardWidth,boardHeight) {
                                             detectDragGestures(onDragStart={selectedId=part.id},onDrag={change,dragAmount->
                                                 change.consume()
                                                 val dx=with(density){dragAmount.x.toDp().value}/boardWidth.value
                                                 val dy=with(density){dragAmount.y.toDp().value}/boardHeight.value
-                                                updatePart(part.id){it.copy(x=(it.x+dx).coerceIn(0f,0.80f),y=(it.y+dy).coerceIn(0f,0.70f))}
+                                                updatePart(part.id){it.copy(x=(it.x+dx).coerceIn(0f,0.82f),y=(it.y+dy).coerceIn(0f,0.76f))}
                                             },onDragEnd={save()})
-                                        }.padding(4.dp)
+                                        }.padding(horizontal=4.dp,vertical=3.dp)
                                 ) {
                                     Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.SpaceBetween) {
-                                        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Brush.horizontalGradient(listOf(Violet,Indigo))))
-                                        Text(part.type.uppercase().take(8),fontSize=8.sp,color=Violet,fontWeight=FontWeight.ExtraBold,maxLines=1)
+                                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
+                                            repeat(if(deviceWidth>60.dp)2 else 1){ Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF7E8588)).border(1.dp,Color(0xFF4E5558),CircleShape)) }
+                                        }
+                                        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFD94848)))
+                                        Text(part.type.uppercase().take(9),fontSize=8.sp,color=Color(0xFF39444A),fontWeight=FontWeight.ExtraBold,maxLines=1)
                                         Text(part.rating.ifBlank{"—"}+" A",fontSize=11.sp,color=BoardInk,fontWeight=FontWeight.Bold)
-                                        Text(part.circuit.ifBlank{part.name.take(7)},fontSize=7.sp,color=BoardMuted,maxLines=1)
-                                        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFB8BDCA)))
+                                        Text(part.circuit.ifBlank{part.name.take(8)},fontSize=7.sp,color=BoardMuted,maxLines=1)
+                                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
+                                            repeat(if(deviceWidth>60.dp)2 else 1){ Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF7E8588)).border(1.dp,Color(0xFF4E5558),CircleShape)) }
+                                        }
                                     }
                                 }
                             }
                             if(parts.isEmpty()) {
                                 Column(Modifier.align(Alignment.Center),horizontalAlignment=Alignment.CenterHorizontally) {
                                     Text("Seu quadro começa aqui",color=BoardInk,fontWeight=FontWeight.SemiBold)
-                                    Text("Toque em um componente acima para adicionar",color=BoardMuted,fontSize=11.sp)
+                                    Text("Adicione dispositivos na biblioteca abaixo",color=BoardMuted,fontSize=11.sp)
                                 }
                             }
                         }
