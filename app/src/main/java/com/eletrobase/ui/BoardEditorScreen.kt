@@ -129,10 +129,6 @@ fun BoardEditorScreen() {
         nextId += 1L
         save()
     }
-    fun updatePart(id: Long, transform: (BoardPart)->BoardPart) {
-        val index=parts.indexOfFirst { it.id==id }
-        if(index>=0) parts[index]=transform(parts[index])
-    }
 
     LazyColumn(
         modifier=Modifier.fillMaxSize().background(Color(0xFFF8F8FC)),
