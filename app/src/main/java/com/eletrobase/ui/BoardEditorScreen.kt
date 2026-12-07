@@ -27,8 +27,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.json.JSONArray
-import org.json.JSONObject
+import com.eletrobase.data.BoardComponent
+import com.eletrobase.data.BoardProject
+import com.eletrobase.data.BoardProjectStore
+import java.util.UUID
 
 private data class BoardPart(
     val id: Long, val type: String, val name: String,
@@ -46,37 +48,72 @@ private val BoardMuted = Color(0xFF77758B)
 fun BoardEditorScreen() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("board_editor", 0) }
-    var boardName by remember { mutableStateOf(prefs.getString("board_name", "Quadro de distribuição") ?: "Quadro de distribuição") }
+    val projectStore = remember { BoardProjectStore(context) }
+    var projects by remember { mutableStateOf(projectStore.loadAll()) }
+    var currentProjectId by remember { mutableStateOf(projects.firstOrNull()?.id ?: "local-default") }
+    var showProjects by remember { mutableStateOf(false) }
+    var boardName by remember { mutableStateOf(projects.firstOrNull()?.name ?: "Quadro de distribuição") }
     var nextId by remember { mutableStateOf(1L) }
     var selectedId by remember { mutableStateOf<Long?>(null) }
     val parts = remember {
         mutableStateListOf<BoardPart>().apply {
-            runCatching {
-                val array = JSONArray(prefs.getString("board_parts", "[]") ?: "[]")
-                for (i in 0 until array.length()) {
-                    val o = array.getJSONObject(i)
-                    add(BoardPart(
-                        id=o.optLong("id", i.toLong()+1), type=o.optString("type","Disjuntor"),
-                        name=o.optString("name","Disjuntor"), rating=o.optString("rating",""),
-                        circuit=o.optString("circuit",""), poles=o.optString("poles","1P"),
-                        curve=o.optString("curve","C"), cable=o.optString("cable","2,5 mm²"),
-                        x=o.optDouble("x",0.08).toFloat(), y=o.optDouble("y",0.22).toFloat()
-                    ))
-                }
+            projects.firstOrNull()?.components?.forEach { component ->
+                add(BoardPart(
+                    id = component.id, type = component.type, name = component.name,
+                    rating = component.ratedCurrentA?.toString() ?: "",
+                    circuit = component.circuitId, poles = "${component.poles}P",
+                    curve = component.tripCurve,
+                    cable = component.cableSectionMm2?.toString()?.replace('.', ',')?.plus(" mm²") ?: "2,5 mm²",
+                    x = component.x, y = component.y
+                ))
             }
         }
     }
     nextId = maxOf(nextId, (parts.maxOfOrNull { it.id } ?: 0L) + 1L)
     val selected = parts.firstOrNull { it.id == selectedId }
+
     fun save() {
-        val array = JSONArray()
-        parts.forEach { p ->
-            array.put(JSONObject().put("id",p.id).put("type",p.type).put("name",p.name)
-                .put("rating",p.rating).put("circuit",p.circuit).put("poles",p.poles)
-                .put("curve",p.curve).put("cable",p.cable).put("x",p.x).put("y",p.y))
+        val components = parts.map { p ->
+            BoardComponent(
+                id = p.id, type = p.type, name = p.name, x = p.x, y = p.y,
+                ratedCurrentA = p.rating.replace(',', '.').toDoubleOrNull(),
+                circuitId = p.circuit,
+                poles = p.poles.filter { it.isDigit() }.toIntOrNull()?.coerceIn(1, 4) ?: 1,
+                tripCurve = p.curve,
+                cableSectionMm2 = p.cable.substringBefore(" ").replace(',', '.').toDoubleOrNull()
+            )
         }
-        prefs.edit().putString("board_name",boardName).putString("board_parts",array.toString()).apply()
+        val project = BoardProject(
+            id = currentProjectId, name = boardName.ifBlank { "Quadro sem nome" },
+            updatedAt = System.currentTimeMillis(), components = components
+        )
+        projectStore.save(project)
+        projects = projectStore.loadAll()
     }
+
+    fun openProject(project: BoardProject) {
+        currentProjectId = project.id
+        boardName = project.name
+        parts.clear()
+        parts.addAll(project.components.map { component ->
+            BoardPart(
+                id = component.id, type = component.type, name = component.name,
+                rating = component.ratedCurrentA?.toString() ?: "",
+                circuit = component.circuitId, poles = "${component.poles}P",
+                curve = component.tripCurve,
+                cable = component.cableSectionMm2?.toString()?.replace('.', ',')?.plus(" mm²") ?: "2,5 mm²",
+                x = component.x, y = component.y
+            )
+        })
+        nextId = maxOf(nextId, (parts.maxOfOrNull { it.id } ?: 0L) + 1L)
+        selectedId = null
+    }
+
+    fun updatePart(id: Long, transform: (BoardPart)->BoardPart) {
+        val index=parts.indexOfFirst { it.id==id }
+        if(index>=0) parts[index]=transform(parts[index])
+    }
+
     fun addPart(type: String) {
         val count = parts.count { it.type == type } + 1
         val p = BoardPart(
@@ -109,7 +146,47 @@ fun BoardEditorScreen() {
                     Text("Montador de quadros",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)
                     Text("Um único espaço para criar, organizar e editar seu quadro.",color=Color.White.copy(alpha=0.88f),fontSize=12.sp)
                 }
-                Button(onClick={save()},shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.White,contentColor=Violet)) { Text("Salvar") }
+                Column(horizontalAlignment=Alignment.End, verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Button(onClick={save()},shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.White,contentColor=Violet)) { Text("Salvar") }
+                    TextButton(onClick={showProjects=true},contentPadding=PaddingValues(horizontal=8.dp,vertical=2.dp)) { Text("Projetos (${projects.size})",color=Color.White,fontSize=11.sp) }
+                }
+            }
+        }
+        item {
+            if (showProjects) {
+                AlertDialog(
+                    onDismissRequest = { showProjects = false },
+                    title = { Text("Projetos de quadros") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (projects.isEmpty()) Text("Nenhum projeto salvo.")
+                            projects.sortedByDescending { it.updatedAt }.forEach { project ->
+                                TextButton(
+                                    onClick = { openProject(project); showProjects = false },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(Modifier.fillMaxWidth()) {
+                                        Text(project.name, color = BoardInk, fontWeight = FontWeight.SemiBold)
+                                        Text("${project.components.size} componentes • ${project.enclosure.rows} trilhos", color = BoardMuted, fontSize = 11.sp)
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            val id = UUID.randomUUID().toString()
+                            currentProjectId = id
+                            boardName = "Novo quadro"
+                            parts.clear()
+                            selectedId = null
+                            nextId = 1L
+                            save()
+                            showProjects = false
+                        }) { Text("Novo quadro") }
+                    },
+                    dismissButton = { TextButton(onClick = { showProjects = false }) { Text("Fechar") } }
+                )
             }
         }
         item {
