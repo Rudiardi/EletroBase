@@ -56,3 +56,29 @@ object BoardTerminalFactory {
         }
     }
 }
+
+
+/** Barramento é um nó de distribuição (hub), não um dispositivo de proteção. */
+data class BoardBusbarHub(
+    val id: String,
+    val name: String,
+    val role: ConductorRole,
+    val ratedCurrentA: Double,
+    val connectionCount: Int,
+    val position: BoardPoint
+) {
+    init {
+        require(id.isNotBlank() && name.isNotBlank())
+        require(role == ConductorRole.PHASE || role == ConductorRole.NEUTRAL || role == ConductorRole.PROTECTIVE_EARTH)
+        require(ratedCurrentA > 0.0 && connectionCount in 2..64)
+    }
+
+    fun terminals(): List<BoardTerminal> = (0 until connectionCount).map { index ->
+        BoardTerminal(
+            id = "$id-t${index + 1}", deviceId = id,
+            name = "Derivação ${index + 1}", role = role,
+            side = TerminalSide.TOP,
+            position = BoardPoint((index + 1f) / (connectionCount + 1f), 0.5f)
+        )
+    }
+}
