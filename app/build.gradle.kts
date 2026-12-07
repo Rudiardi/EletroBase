@@ -15,13 +15,24 @@ android {
         versionName = "0.3.0"
     }
 
+    // APK dedicado a smartphones Android ARM64 (inclui Snapdragon 8 Gen 1).
+    // Reduz o tamanho do download sem empacotar bibliotecas de arquiteturas não utilizadas.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = false
+        }
+    }
+
     buildTypes {
         release {
             // APK assinado com a chave debug do CI para distribuição/sideload.
             // Para publicação em loja, substituir por uma chave de release protegida.
             signingConfig = signingConfigs.getByName("debug")
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
