@@ -75,8 +75,8 @@ data class BoardBusbarHub(
 
     fun terminals(): List<BoardTerminal> = (0 until connectionCount).map { index ->
         BoardTerminal(
-            id = "${'$'}id-t${'$'}{index + 1}", deviceId = id,
-            name = "Derivação ${'$'}{index + 1}", role = role,
+            id = "$id-t${index + 1}", deviceId = id,
+            name = "Derivação ${index + 1}", role = role,
             side = TerminalSide.TOP,
             position = BoardPoint((index + 1f) / (connectionCount + 1f), 0.5f)
         )
