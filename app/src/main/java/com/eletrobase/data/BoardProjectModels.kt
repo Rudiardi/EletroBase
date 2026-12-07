@@ -55,7 +55,14 @@ data class BoardEnclosure(
     }
 }
 
-data class BoardRail(val id: String, val row: Int, val moduleCount: Int)
+data class BoardRail(
+    val id: String,
+    val row: Int,
+    val moduleCount: Int,
+    val widthMm: Int = moduleCount * 18
+) {
+    init { require(widthMm in 30..900) }
+}
 
 data class BoardComponent(
     val id: Long,
@@ -88,12 +95,25 @@ data class BoardProject(
     val rails: List<BoardRail> = (0 until enclosure.rows).map {
         BoardRail("rail-${it + 1}", it, enclosure.modulesPerRow)
     },
-    val components: List<BoardComponent> = emptyList()
+    val components: List<BoardComponent> = emptyList(),
+    val terminals: List<BoardTerminal> = emptyList(),
+    val cables: List<BoardCable> = emptyList(),
+    val labels: List<BoardLabel> = emptyList(),
+    val circuitTables: List<BoardCircuitTable> = emptyList()
 ) {
     init {
         require(id.isNotBlank())
         require(name.isNotBlank())
         require(rails.all { it.row in 0 until enclosure.rows && it.moduleCount in 1..72 })
         require(components.map { it.id }.distinct().size == components.size)
+        require(terminals.map { it.id }.distinct().size == terminals.size)
+        require(cables.map { it.id }.distinct().size == cables.size)
+        val componentIds = components.map { it.id.toString() }.toSet()
+        val terminalIds = terminals.map { it.id }.toSet()
+        require(terminals.all { it.deviceId in componentIds })
+        require(cables.all {
+            it.fromDeviceId in componentIds && it.toDeviceId in componentIds &&
+                it.fromTerminalId in terminalIds && it.toTerminalId in terminalIds
+        })
     }
 }
